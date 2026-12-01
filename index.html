@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerencia de Proyectos Informáticos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: aula cálida y profesional — la docente guía, el estudiante practica
+   IDEA: un tablero de proyecto (cronograma de 8 hitos) que es a la vez el aula
+   PICTURE: ciclo animado de los 5 grupos de procesos + video-clase animado por sesión
+   COLOUR and TYPE: morado de la marca Ing. Diana, coral para lo crítico, verde azulado de apoyo; Sora + Inter
+   LAYOUT: barra de clases arriba, vista por clase: video, explicación, laboratorio, formato, quiz */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#140b20);--ink:light-dark(#1d1328,#f2ecfa);--mute:light-dark(#5e5470,#b9aecb);
+--pur:light-dark(#4b1f7e,#b48cf0);--purf:light-dark(#4b1f7e,#2c1848);--pan:light-dark(#f4effa,#21142f);
+--line:light-dark(#e2d8ee,#3a2a50);--cor:light-dark(#e0472a,#ff7a5c);--tea:light-dark(#11817c,#4cc9c1);--card:light-dark(#fff,#1a1027)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px}
+p{margin:0 0 .8em;max-width:70ch}
+a{color:var(--pur)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}
+html{scroll-padding-top:120px}
+header{background:var(--purf);color:#fff;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:14px;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+.logo b{font-family:Sora;font-size:17px;display:block;line-height:1.1}.logo small{font-size:13px;opacity:.85}
+.logo .mk{width:40px;height:40px;border-radius:10px;background:#fff;color:#4b1f7e;display:grid;place-items:center;font:700 15px Sora}
+.top .sp{flex:1}.top .crs{font-size:14px;opacity:.9;text-align:right}
+nav{display:flex;gap:6px;overflow-x:auto;padding:0 max(5vw,16px) 10px;max-width:1240px;margin:0 auto;scrollbar-width:thin}
+nav a{flex:none;color:#fff;text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.3);min-height:40px;display:flex;align-items:center;gap:6px}
+nav a.on{background:#fff;color:#4b1f7e;font-weight:600}
+nav a .ok{width:8px;height:8px;border-radius:50%;background:#5fe0c0;display:inline-block}
+.hero{background:var(--purf);color:#fff;padding-top:8px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.hero p{color:#eadcfb;font-size:17px}
+.hero .fig{min-height:400px}
+.btn{font:600 15px Inter;border:0;border-radius:10px;padding:11px 18px;min-height:44px;cursor:pointer;background:var(--pur);color:#fff}
+.btn.l{background:#fff;color:#4b1f7e}.btn.g{background:transparent;color:var(--pur);border:1.5px solid var(--pur)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,nav a:focus-visible{outline:3px solid var(--cor);outline-offset:2px}
+.grid8{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.cls{display:block;text-decoration:none;color:var(--ink);background:var(--pan);border-radius:14px;padding:18px;border:1px solid var(--line)}
+.cls .n{font:700 34px Sora;color:var(--pur)}.cls h3{margin:4px 0}.cls p{font-size:14px;color:var(--mute);margin:0}
+.cls .tag{font-size:13px;color:var(--tea);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.pan{background:var(--pan);border-radius:16px;padding:clamp(16px,2.5vw,26px);border:1px solid var(--line)}
+.kpi{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.kpi b{display:block;font:700 clamp(20px,3vw,28px) Sora;white-space:nowrap}.kpi span{font-size:13px;color:var(--mute)}
+input,select{font:16px Inter;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:40px}
+input[type=range]{padding:0;accent-color:var(--pur);width:100%}
+input[type=number]{width:84px}
+label{font-size:14px;color:var(--mute)}
+.chead{background:var(--purf);color:#fff}
+.chead .n{font:700 15px Sora;color:#d9c5f7}
+.chead p{color:#eadcfb}
+.agenda{display:grid;gap:0}
+.agenda div{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.agenda b{font:600 18px Sora;color:var(--pur);white-space:nowrap}
+.player{background:#1b0f2c;border-radius:16px;overflow:hidden;color:#fff}
+.screen{aspect-ratio:16/9;position:relative}
+.screen svg{width:100%;height:100%;display:block}
+.cap{padding:12px 16px;min-height:76px;font-size:16px;background:#26173b}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:#26173b;border-top:1px solid #3c2a57}
+.ctrl button{background:#3b2857;color:#fff;border:0;border-radius:8px;min-height:40px;padding:0 14px;font:600 14px Inter;cursor:pointer}
+.ctrl button.on{background:#ff7a5c}
+.bar{flex:1;height:6px;background:#3b2857;border-radius:4px;min-width:80px}.bar i{display:block;height:100%;background:#ff7a5c;border-radius:4px;width:0}
+.pop{animation:pop .6s both;animation-delay:var(--d,0s)}
+@keyframes pop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.spin{animation:spin 18s linear infinite;transform-origin:400px 235px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.pop,.spin{animation:none}}
+.theory h3{color:var(--pur);margin-top:18px}
+.fmt{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.fmt .ic{flex:none;width:42px;height:48px;border-radius:6px;display:grid;place-items:center;font:700 12px Inter;color:#fff}
+.fmt b{display:block}.fmt small{color:var(--mute)}
+.q{border-top:1px solid var(--line);padding:14px 0}
+.q label{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;padding:6px 0;cursor:pointer}
+.q input{min-height:auto;margin-top:5px}
+.fb{font-size:14px;margin-top:6px}.fb.y{color:var(--tea)}.fb.n{color:var(--cor)}
+.gantt .row{display:grid;grid-template-columns:minmax(0,13em) 4.2em minmax(0,1fr);gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
+.gantt .trk{position:relative;height:22px;background:var(--card);border-radius:4px}
+.gantt .trk i{position:absolute;top:3px;bottom:3px;border-radius:4px;background:var(--tea)}
+.gantt .trk i.c{background:var(--cor)}.gantt .trk s{position:absolute;top:9px;height:4px;background:var(--line);text-decoration:none}
+.raci td button{width:44px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Sora;cursor:pointer}
+.raci td button[data-v=A]{background:var(--cor);color:#fff}.raci td button[data-v=R]{background:var(--pur);color:#fff}
+.raci td button[data-v=C]{background:var(--tea);color:#fff}.raci td button[data-v=I]{background:var(--pan)}
+.quad{display:grid;grid-template-columns:2em minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr) 2em;gap:6px;min-height:340px}
+.quad>div{border-radius:12px;padding:10px;font-size:14px}
+.quad .ax{display:grid;place-items:center;font-size:13px;color:var(--mute);background:none;padding:0}
+.quad .ax.v{writing-mode:vertical-rl;transform:rotate(180deg);grid-row:1/3}
+.chip{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:3px;font-size:13px}
+.chk label{display:flex;gap:10px;align-items:center;color:var(--ink);padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{min-height:auto;width:20px;height:20px;accent-color:var(--pur)}
+.meter{height:12px;background:var(--card);border-radius:8px;border:1px solid var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--tea)}
+.note{font-size:13px;color:var(--mute)}
+.seal{width:150px;height:150px;flex:none}
+footer{background:var(--purf);color:#eadcfb}
+footer .wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:500 14px Inter;cursor:pointer}
+.tabs button.on{background:var(--pur);color:#fff;border-color:var(--pur)}
+@media(max-width:860px){.hero .wrap,.sec{grid-template-columns:minmax(0,1fr)}.top .crs{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}
+.gantt .row{grid-template-columns:minmax(0,8em) 3.4em minmax(0,1fr);font-size:13px}.hero .fig{min-height:300px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="sello" viewBox="0 0 200 200">
+<circle cx="100" cy="100" r="96" fill="#5b2a95"/><circle cx="100" cy="100" r="88" fill="none" stroke="#e9dcff" stroke-width="2"/>
+<circle cx="100" cy="100" r="58" fill="none" stroke="#e9dcff" stroke-width="1.5" stroke-dasharray="3 4"/>
+<path id="arcS" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0" fill="none"/>
+<text font-family="Inter" font-size="11" font-weight="700" fill="#fff"><textPath href="#arcS" textLength="436" lengthAdjust="spacing">INGENIERÍA CON CORAZÓN · INNOVACIÓN Y EMOCIÓN EN EL APRENDIZAJE ·</textPath></text>
+<text x="100" y="94" text-anchor="middle" font-family="Sora" font-size="19" font-weight="700" fill="#fff">Ing. Diana</text>
+<text x="100" y="116" text-anchor="middle" font-family="Sora" font-size="15" font-weight="600" fill="#e9dcff">Arias</text>
+<text x="100" y="138" text-anchor="middle" font-family="Inter" font-size="13" font-weight="700" fill="#ffb4a0">&lt;/&gt;</text>
+</symbol></defs></svg>
+
+<header>
+<div class="top">
+<a class="logo" href="#inicio"><span class="mk">&lt;/&gt;</span><span><b>Ing. Diana</b><small>Ingeniería de Sistemas</small></span></a>
+<span class="sp"></span><span class="crs">Gerencia de Proyectos Informáticos · 8 clases</span>
+</div>
+<nav id="nav" aria-label="Clases"></nav>
+</header>
+<main id="main"></main>
+<footer class="band"><div class="wrap">
+<svg class="seal" role="img" aria-label="Sello Ing. Diana Arias"><use href="#sello"/></svg>
+<div><p style="font-family:Sora;font-size:18px;color:#fff;margin-bottom:4px">Ing. Diana Carolina Arias Sosa</p>
+<p>Gerencia de Proyectos Informáticos. Contenido basado en las Lecturas fundamentales de los Escenarios 1 a 8 del módulo y en la guía del PMBOK (PMI, 2013). Formatos de trabajo: PMOInformática.</p>
+<p class="note" style="color:#cdb9ea">Ingeniería con corazón: innovación y emoción en el aprendizaje.</p></div>
+</div></footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cop=v=>(v<0?'−':'')+'$'+Math.round(Math.abs(v)).toLocaleString('es-CO');
+const mil=v=>(v<0?'−':'')+'$'+(Math.abs(v)/1e6).toLocaleString('es-CO',{maximumFractionDigits:1})+' M';
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let observers=[],timers=[];
+function fig(el,draw){const s=el.querySelector('svg');const f=()=>draw(s,s.clientWidth,s.clientHeight);const ro=new ResizeObserver(f);ro.observe(s);observers.push(ro);return f}
+
+/* ---------- FORMATOS (del ZIP) ---------- */
+const F={
+acta:['Plantilla Acta de Constitución del Proyecto','.doc / .pdf','#2b5797'],
+cierre:['Plantilla Acta de Cierre de Proyecto o Fase','.doc / .pdf','#2b5797'],
+propuesta:['Modelo Propuesta de servicios profesionales','.doc / .pdf','#2b5797'],
+cvgp:['Modelo de CV para gerente de proyectos (por logros)','.docx','#2b5797'],
+cvqa:['Modelo de CV para Analista de QA','.docx / .pdf','#2b5797'],
+plan:['Modelo de plan de trabajo','.doc / .pdf','#2b5797'],
+req:['Documento de requerimientos de software','.docx / .pdf','#2b5797'],
+edt:['Plantilla Estructura de Desglose del Trabajo (EDT)','.doc / .pdf','#2b5797'],
+gantt:['Diagrama de Gantt','.xlsx / .pdf','#1d7044'],
+hu:['Plantilla Historias de Usuario','.xlsx / .pdf','#1d7044'],
+backlog:['Plantilla de Product Backlog','.xlsx','#1d7044'],
+ruta:['Plantillas Scrum: Hoja de ruta del producto','.pptx','#c4431d'],
+ppto:['Plantilla de Presupuesto de Proyecto','.xlsx','#1d7044'],
+pruebas:['Plantilla de Plan de Pruebas de Software','.doc / .pdf','#2b5797'],
+audit:['Auditorías internas de calidad','.pdf','#a4262c'],
+traza:['Plantilla de matriz de trazabilidad de requisitos','.xlsx / .pdf','#1d7044'],
+cu:['Plantilla de Casos de Uso','.doc / .pdf','#2b5797'],
+raci:['Plantilla Matriz RACI','.xlsx','#1d7044'],
+retro:['Plantilla Resumen de la Reunión Retrospectiva','.doc / .pdf','#2b5797'],
+riesgos:['Plantilla Plan de Gestión de Riesgos','.doc / .pdf','#2b5797']};
+
+const FILE={"acta": "Acta de Constitución del Proyecto.docx", "cierre": "Acta de Cierre de Proyecto o Fase.docx", "propuesta": "Propuesta de Servicios Profesionales.docx", "cvgp": "CV Gerente de Proyectos (por logros).docx", "cvqa": "CV Analista de QA.docx", "plan": "Plan de Trabajo.docx", "req": "Documento de Requerimientos de Software.docx", "edt": "Estructura de Desglose del Trabajo (EDT).docx", "gantt": "Diagrama de Gantt.xlsx", "hu": "Historias de Usuario.xlsx", "backlog": "Product Backlog.xlsx", "ruta": "Hoja de Ruta del Producto (Scrum).pptx", "ppto": "Presupuesto de Proyecto.xlsx", "pruebas": "Plan de Pruebas de Software.docx", "audit": "Auditorías Internas de Calidad.pdf", "traza": "Matriz de Trazabilidad de Requisitos.xlsx", "cu": "Casos de Uso.docx", "raci": "Matriz RACI.xlsx", "retro": "Resumen de la Reunión Retrospectiva.docx", "riesgos": "Plan de Gestión de Riesgos.docx"};
+const LOCAL=!/claude\.(ai|site)|claudeusercontent/.test(location.hostname);
+const flink=k=>LOCAL?`<a href="Formatos/En%20blanco/${encodeURIComponent(FILE[k])}">En blanco</a> · <a href="Formatos/Diligenciados/${encodeURIComponent(FILE[k])}">Ejemplo diligenciado</a>`:'';
+/* ---------- LAS 8 CLASES ---------- */
+const C=[
+{t:'Principios de la gerencia de proyectos',e:'Escenario 1',yt:'que es la gerencia de proyectos PMI grupos de procesos',
+sub:'Qué es un proyecto, quiénes son los interesados, los cinco grupos de procesos y las diez áreas de conocimiento del PMI.',
+obj:['Diferenciar proyecto, producto, servicio y dirección de proyectos.','Explicar por qué la hora es la unidad de medida del trabajo.','Ubicar los 5 grupos de procesos y las 10 áreas de conocimiento.'],
+act:'Cada grupo elige una idea de proyecto informático para todo el semestre y redacta una primera versión del Acta de Constitución: nombre, necesidad, objetivo, interesados y fechas de inicio y fin.',
+fm:['acta','propuesta','cvgp'],
+sc:[{k:'title',h:'¿Qué es un proyecto?',s:'Un esfuerzo temporal para crear un resultado único',c:'Según el PMI, un proyecto es un esfuerzo temporal: tiene un inicio y un final definidos, y crea un producto, servicio o resultado único.'},
+{k:'steps',h:'Los interesados (stakeholders)',i:['Gobierno','Cliente','Equipo del proyecto'],c:'Los interesados quieren que el proyecto salga bien: el gobierno por los impuestos, el cliente por su necesidad y el equipo por su reconocimiento y su pago.'},
+{k:'formula',h:'La unidad de medida',f:'1 hora × tarifa = costo',s:'La hora se asigna sin choques y se convierte en dinero',c:'Una persona no dedica el cien por ciento de su tiempo al proyecto. Por eso medimos el trabajo en horas: se pueden asignar a actividades y convertir en dinero.'},
+{k:'cycle',h:'Los 5 grupos de procesos',i:['Inicio','Planeación','Ejecución','Control','Cierre'],c:'El PMI organiza el proyecto en cinco grupos de procesos. Ejecución y control ocurren al mismo tiempo: comparamos lo planeado con lo real.'},
+{k:'grid',h:'Las 10 áreas de conocimiento',i:['Integración','Alcance','Tiempo','Costos','Calidad','Recursos humanos','Comunicaciones','Riesgos','Adquisiciones','Interesados'],c:'Cada área tiene entradas, técnicas y herramientas, y salidas. Durante el curso vamos a recorrerlas todas, una por clase.'}],
+th:[['Proyecto, producto y servicio','Un proyecto tiene fecha de inicio y de fin, y una secuencia de actividades que transforma una idea en un resultado. El producto es tangible y suele ser lo único que el cliente percibe. El servicio es intangible: termina su uso directo, pero no su impacto (por ejemplo, una asesoría).'],
+['Recursos tangibles e intangibles','Los tangibles se cuentan en unidades. Los intangibles, como las personas, necesitan una unidad de medida: la hora, que se puede valorar en dinero para estimar y comparar costos.'],
+['Dirección de proyectos y software','Dirigir es aplicar conocimientos, habilidades, herramientas y técnicas para cumplir los requisitos. En proyectos informáticos se obtiene un producto intangible que debe funcionar bien y tener una vida larga, con mantenimiento preventivo, correctivo y evolutivo.'],
+['Grupos de procesos','Inicio: el proyecto queda autorizado cuando se aprueba el acta de constitución. Planeación: estrategia, alcance, fases y entregables. Ejecución: se invierte la mayor parte de los recursos siguiendo la línea base. Control: se compara lo planeado con lo ejecutado y se toman acciones correctivas. Cierre: la terminación formal, que también aplica a proyectos cancelados.']],
+lab:'triple',
+quiz:[['La naturaleza temporal de un proyecto significa que…',['Dura menos de un año','Tiene un inicio y un final definidos','No tiene presupuesto fijo'],1,'El PMI define el proyecto como un esfuerzo temporal con principio y final definidos.'],
+['¿En qué momento queda oficialmente autorizado un proyecto?',['Al firmar la factura','Cuando se aprueba el acta de constitución','Cuando termina la planeación'],1,'Con la aprobación del acta de constitución (grupo de Inicio).'],
+['¿Qué grupos de procesos pueden ejecutarse de forma simultánea?',['Inicio y Cierre','Ejecución y Control','Planeación e Inicio'],1,'Ejecución y Control van juntos para comparar lo real con la línea base.']]},
+
+{t:'Alcance, EDT y cronograma',e:'Escenario 2',yt:'EDT ruta critica diagrama de gantt proyectos',
+sub:'Cómo pasar de los requisitos del cliente a una EDT, un listado de actividades, un diagrama de Gantt y la ruta crítica.',
+obj:['Seguir los seis procesos de la gestión del alcance.','Construir una EDT por niveles de entregables.','Calcular la ruta crítica y la holgura en un Gantt.'],
+act:'Con el proyecto del grupo, elaborar la EDT (mínimo 3 niveles) y pasar sus paquetes de trabajo al Diagrama de Gantt con identificador, duración y predecesoras. Marcar la ruta crítica.',
+fm:['req','hu','edt','gantt','plan','backlog','ruta'],
+sc:[{k:'steps',h:'Gestión del alcance: 6 procesos',i:['Planificar','Recopilar requisitos','Definir alcance','Crear EDT','Validar','Controlar'],c:'El PMI propone seis procesos para el alcance. Todo empieza por entender la necesidad real del cliente y del usuario.'},
+{k:'compare',h:'Cliente ≠ usuario',i:['Cliente: contrata el proyecto','Usuario: manipula el producto final'],c:'En un proyecto informático el cliente y el usuario son actores distintos. Hay que reunirse con los dos y documentar cada intervención: eso es el análisis de requerimientos.'},
+{k:'tree',h:'La EDT (WBS)',i:['Sistema','Análisis','Desarrollo','Pruebas','Requisitos','Backend','Frontend','Casos'],c:'La EDT divide el trabajo en niveles de entregables, cada uno dependiente del anterior, hasta llegar a paquetes que se pueden estimar.'},
+{k:'gantt',h:'Diagrama de Gantt',c:'Cada actividad tiene identificador, nombre, inicio, fin, duración y predecesoras. Sin esas propiedades no se puede alimentar el diagrama de Gantt.'},
+{k:'formula',h:'Ruta crítica',f:'camino más largo = duración del proyecto',s:'Sus actividades no pueden retrasarse; las demás tienen holgura',c:'La ruta crítica es el camino más largo del proyecto. Las actividades que no están en ella tienen holgura: un margen de tiempo que pueden usar sin retrasar el final.'}],
+th:[['Los seis procesos del alcance','Planificar la gestión del alcance, recopilar requisitos, definir el alcance, crear la EDT, validar el alcance y controlar el alcance. Funcionan encadenados: la salida de uno es la entrada del siguiente.'],
+['Entradas, técnicas y salidas','Para planificar el alcance se parte del plan para la dirección del proyecto, el acta de constitución, los factores ambientales de la empresa (cultura, infraestructura, mercado) y los activos de los procesos de la organización (políticas, históricos, lecciones aprendidas). Las técnicas son el juicio de expertos y las reuniones.'],
+['Gestión del tiempo: 7 etapas','Planificar el cronograma, definir actividades, secuenciarlas, estimar recursos, estimar duraciones, desarrollar el cronograma y controlarlo. Si la EDT ya está hecha, solo hay que poner fechas, duraciones y predecesoras.'],
+['Gantt, ruta crítica y holgura','El Gantt es un gráfico de barras horizontales sobre el tiempo. Una flecha va de cada predecesora a su sucesora. Las barras de la ruta crítica no pueden retrasarse; las otras tienen holgura.']],
+lab:'cpm',
+quiz:[['¿Quién manipula la versión final del producto?',['El cliente','El usuario','El patrocinador'],1,'El cliente contrata; el usuario usa el producto final.'],
+['Una actividad con holgura de 3 días…',['Está en la ruta crítica','Puede retrasarse hasta 3 días sin mover el fin del proyecto','Debe eliminarse'],1,'La holgura es el margen sin afectar la fecha final.'],
+['La ruta crítica es…',['El camino más corto','El camino más largo del proyecto','La lista de riesgos'],1,'Es el recorrido de duración máxima, que fija la duración del proyecto.']]},
+
+{t:'Costos, presupuesto y flujo neto',e:'Escenario 3',yt:'flujo neto de efectivo VPN proyecto excel',
+sub:'Estimar costos, construir el presupuesto y proyectar el flujo neto de efectivo con su Valor Presente Neto (VPN).',
+obj:['Reconocer los procesos de la gestión de costos.','Distinguir inversión inicial, egresos (costos fijos y gastos) e ingresos.','Calcular utilidad bruta, utilidad neta y VPN por periodos.'],
+act:'Diligenciar la Plantilla de Presupuesto de Proyecto con la nómina, la inversión inicial y los costos fijos del proyecto del grupo, y proyectar 12 periodos de flujo neto. Concluir si el VPN es positivo con la tasa de oportunidad acordada.',
+fm:['ppto','gantt'],
+sc:[{k:'steps',h:'Gestión de costos',i:['Planificar','Estimar costos','Determinar presupuesto','Controlar costos'],c:'Todo proyecto tiene un presupuesto. Primero planificamos, luego estimamos, fijamos una línea base de costos y la controlamos.'},
+{k:'compare',h:'Egresos e ingresos',i:['Egresos: nómina, arriendo, servicios, gastos','Ingresos: aportes, capitalización, ventas'],c:'Los egresos incluyen costos fijos, que se pagan cada periodo, y gastos variables. Los ingresos vienen de los socios, de la capitalización o de las ventas.'},
+{k:'bars',h:'Periodo cero',c:'El periodo cero es el momento actual: allí va la inversión inicial. Normalmente los primeros periodos son negativos y los ingresos llegan después.'},
+{k:'formula',h:'Utilidad',f:'Ingresos − Egresos = Utilidad bruta',s:'Utilidad bruta − Impuestos = Utilidad neta',c:'En cada periodo restamos egresos a ingresos: eso es la utilidad bruta. Al quitarle los impuestos obtenemos la utilidad neta.'},
+{k:'formula',h:'Valor Presente Neto',f:'VPN = Σ Flujoₜ / (1 + i)ᵗ',s:'Traer todo el dinero al periodo cero',c:'El dinero de hoy no vale lo mismo que el de mañana. El VPN trae todos los flujos al periodo cero usando la tasa de oportunidad de los inversionistas.'}],
+th:[['Los cuatro procesos','Planificar la gestión de los costos, estimar los costos, determinar el presupuesto (que se convierte en la línea base de costos) y controlar los costos durante la ejecución.'],
+['Conceptos del flujo neto','Periodo: normalmente un mes de 30 días, empieza en cero. Inversión inicial: lo que se aporta antes de producir. Egresos: costos fijos y gastos. Ingresos: aportes, capitalización y ventas. Tasa de oportunidad: la ganancia que esperan los inversionistas.'],
+['Las cuatro fases del flujo','1) Identificar los recursos y agruparlos. 2) Identificar la inversión inicial, los egresos y los ingresos. 3) Asociarlos a cada periodo, porque cambian (aumentos salariales, bonos). 4) Analizar el resultado: utilidad bruta, utilidad neta y VPN.'],
+['Ejemplo de la lectura','Software con licencia mensual de $130.000 por cliente, un director, tres desarrolladores, dos técnicos y un contador. En el laboratorio de la derecha puedes mover los parámetros y ver cómo cambia el VPN.']],
+lab:'flujo',
+quiz:[['¿En qué periodo se registra la inversión inicial?',['Periodo 1','Periodo cero','Último periodo'],1,'El periodo cero es el momento presente, antes de producir.'],
+['El arriendo mensual es un…',['Gasto variable','Costo fijo','Ingreso'],1,'Se paga periodo tras periodo: es un costo fijo.'],
+['Si el VPN es negativo con la tasa de oportunidad, significa que…',['El proyecto no alcanza la ganancia esperada por los inversionistas','El proyecto tiene utilidad neta alta','Hay que subir los impuestos'],0,'El VPN negativo indica que no se cubre la rentabilidad esperada.']]},
+
+{t:'Gestión de la calidad',e:'Escenario 4',yt:'diagrama de pareto ishikawa calidad software',
+sub:'Mejoramiento continuo, los tres procesos de calidad del PMI y las herramientas estadísticas: Pareto, espina de pescado, flujo y dispersión.',
+obj:['Explicar el ciclo de mejoramiento continuo.','Diferenciar planificar, asegurar y controlar la calidad.','Construir e interpretar un diagrama de Pareto y uno de Ishikawa.'],
+act:'Diseñar el Plan de Pruebas del proyecto con al menos 5 casos de prueba enlazados en la matriz de trazabilidad de requisitos. Con los defectos encontrados, construir un Pareto y una espina de pescado.',
+fm:['pruebas','traza','cu','audit','cvqa'],
+sc:[{k:'cycle',h:'Mejoramiento continuo',i:['Planear','Implementar','Evaluar','Mejorar'],c:'La calidad busca aprender para los proyectos siguientes. El ciclo de mejoramiento continuo retoma los errores y los corrige antes de volver a empezar.'},
+{k:'steps',h:'Calidad según el PMI',i:['Planificar la calidad','Asegurar la calidad','Controlar la calidad'],c:'El PMI propone tres procesos: planificar la gestión de la calidad, realizar el aseguramiento y controlar la calidad.'},
+{k:'fish',h:'Espina de pescado',c:'El diagrama de causa y efecto, o espina de pescado, organiza las posibles causas de un problema en categorías.'},
+{k:'bars',h:'Diagrama de Pareto',c:'El Pareto ordena las causas de mayor a menor frecuencia. Pocas causas suelen explicar la mayoría de los defectos.'},
+{k:'grid',h:'Más herramientas',i:['Diagrama de flujo','Hojas de verificación','Histograma','Diagrama de dispersión','Diagrama de afinidad','Matriz de priorización'],c:'Además existen diagramas de flujo, hojas de verificación, histogramas, dispersión, afinidad y matrices de priorización. También Seis Sigma es una alternativa.'}],
+th:[['Por qué la calidad','No basta con alcanzar los objetivos: importa cómo se alcanzan, sobre todo cuando se compite con empresas de todo el mundo. La calidad atraviesa todos los grupos de procesos.'],
+['Planificar la gestión de la calidad','Se definen métricas y estándares. Herramientas básicas: causa y efecto (espina de pescado), diagrama de flujo, hojas de verificación, Pareto, histograma, gráficos de control y diagrama de dispersión.'],
+['Asegurar la calidad','Verifica que los estándares se apliquen. Se puede armar una matriz con las actividades de la EDT en un eje y las métricas en el otro. Técnicas: auditorías de calidad, análisis de procesos, diagramas de afinidad, PDPC, dígrafos, árboles y matrices.'],
+['Controlar la calidad','Monitorea los resultados para identificar causas de calidad deficiente y validar que los entregables cumplen los requisitos antes de entregarlos.']],
+lab:'pareto',
+quiz:[['El orden del ciclo de mejoramiento continuo es…',['Planear, implementar, evaluar, mejorar','Evaluar, planear, cerrar, mejorar','Implementar, cerrar, planear, evaluar'],0,'Planear → implementar → evaluar → mejorar, y se repite.'],
+['Una auditoría de calidad pertenece principalmente a…',['Planificar la calidad','Asegurar la calidad','Cerrar el proyecto'],1,'Las auditorías son técnica del aseguramiento de la calidad.'],
+['El diagrama de Pareto sirve para…',['Priorizar las causas más frecuentes','Calcular el VPN','Dibujar la EDT'],0,'Ordena por frecuencia para atacar primero las causas principales.']]},
+
+{t:'Recursos humanos y adquisiciones',e:'Escenario 5',yt:'matriz RACI gestion de recursos humanos proyectos',
+sub:'Las necesidades de las personas, el proceso de contratación, la resolución de conflictos, la matriz RACI y la gestión de adquisiciones.',
+obj:['Reconocer las necesidades fisiológicas, de logro, de poder y de afiliación.','Aplicar las 7 etapas del proceso de contratación.','Elegir la técnica de resolución de conflictos adecuada y decidir entre hacer o comprar.'],
+act:'Construir la Matriz RACI del proyecto (actividades de la EDT × roles). Cada estudiante redacta su CV por logros para el rol que cumple en el equipo, con el formato de gerente de proyectos o de analista de QA.',
+fm:['raci','cvgp','cvqa','propuesta'],
+sc:[{k:'grid',h:'Necesidades de las personas',i:['Fisiológicas','De logro','De poder','De afiliación'],c:'Las personas no se motivan solo con el salario. Tienen necesidades fisiológicas, de logro, de poder y de afiliación. Si una falla, el rendimiento baja.'},
+{k:'steps',h:'Proceso de contratación',i:['Detectar necesidad','Definir perfiles','Verificar en el equipo','Convocar','Seleccionar','Contratar','Capacitar'],c:'Detectar la necesidad, definir perfiles, mirar primero dentro del equipo, convocar, seleccionar con equidad, contratar y capacitar. La inducción evita errores costosos.'},
+{k:'grid',h:'Resolución de conflictos',i:['Retirarse / eludir','Suavizar / adaptarse','Consensuar / conciliar','Forzar / dirigir','Colaborar / resolver'],c:'El PMI describe cinco técnicas para los conflictos. Colaborar, con diálogo abierto, normalmente lleva al consenso y al compromiso.'},
+{k:'steps',h:'Adquisiciones',i:['Planificar','Efectuar','Controlar','Cerrar'],c:'Las adquisiciones son compras, alquileres o contratos. Se planifican, se efectúan, se controlan y se cierran para saber qué está pagado y qué se debe.'},
+{k:'compare',h:'¿Hacer o comprar?',i:['Hacer: tiempo y experticia propios','Comprar: costo, pero listo ya'],c:'Por ejemplo, un módulo de pagos en línea: desarrollarlo toma tiempo y costo; comprarlo cuesta, pero ya funciona. La decisión depende del afán y de la experticia.'}],
+th:[['El líder del equipo','La gestión del talento humano necesita un líder que motive, se apropie del proyecto y dé crédito público a los logros de su equipo, en lugar de atribuírselos.'],
+['Necesidades humanas','Fisiológicas (comer, dormir, descansar), de logro (ser reconocido), de poder (influir en las decisiones) y de afiliación (pertenecer al grupo).'],
+['Contratación en 7 etapas','Detectar la necesidad a partir del listado de actividades, definir perfiles, verificar si alguien del equipo los cumple, convocar, seleccionar con equidad, contratar y capacitar con un plan basado en funciones.'],
+['Conflictos y adquisiciones','Prevenir comunicando normas, manual de funciones y reglamento. Técnicas PMI: retirarse, suavizar, consensuar, forzar y colaborar. En adquisiciones se usan el análisis de hacer o comprar y la investigación de mercado.']],
+lab:'raci',
+quiz:[['Un desarrollador necesita que su logro se reconozca en público. Es una necesidad de…',['Afiliación','Logro','Fisiológica'],1,'Las personas con necesidad de logro valoran el reconocimiento público.'],
+['Imponer el punto de vista propio en una emergencia corresponde a…',['Colaborar','Forzar / dirigir','Suavizar'],1,'Forzar es ganar-perder usando una posición de poder.'],
+['En una matriz RACI, cada actividad debe tener…',['Exactamente un responsable que rinde cuentas (A)','Tres aprobadores','Ningún informado'],0,'Una sola A por actividad evita confusión de autoridad.']]},
+
+{t:'Gestión de las comunicaciones',e:'Escenario 6',yt:'plan de gestion de las comunicaciones proyecto canales',
+sub:'El plan de comunicaciones, los canales n(n−1)/2, el esquema formal, los sistemas de gestión de la información y el control de versiones.',
+obj:['Calcular los canales potenciales de comunicación.','Diseñar un esquema formal de comunicación.','Aplicar el control de versiones a los documentos del proyecto.'],
+act:'Redactar el plan de comunicaciones del equipo: interesados, qué información recibe cada uno, medio, frecuencia y responsable. Hacer una reunión retrospectiva y documentarla en el formato.',
+fm:['retro','ruta','plan'],
+sc:[{k:'title',h:'Comunicar para no repetir',s:'Muchos proyectos fallan por falta de comunicación',c:'Muchos proyectos fallan por errores de planeación, de alcance o de personal, y también porque dentro del equipo no hay comunicación.'},
+{k:'net',h:'Canales de comunicación',c:'Con n interesados hay n por n menos uno, sobre dos, canales posibles. Con 5 personas son 10 canales; con 20 personas, 190.'},
+{k:'formula',h:'La fórmula',f:'Canales = n(n − 1) / 2',s:'n = 5 → 10 canales · n = 20 → 190 canales',c:'Por eso el plan debe definir conductos formales: así se evita que todos hablen con todos y se generen ruido y errores.'},
+{k:'steps',h:'Tres procesos',i:['Planificar comunicaciones','Gestionar comunicaciones','Controlar comunicaciones'],c:'El PMI organiza las comunicaciones en tres procesos: planificar, gestionar y controlar.'},
+{k:'formula',h:'Control de versiones',f:'v 1.2 → 1.3 (cambio menor)',s:'v 1.3 → 2.0 (cambio significativo)',c:'El dígito de la izquierda sube con cambios grandes; el de la derecha, con cambios menores. Así sabemos cuándo revisar a fondo un documento.'}],
+th:[['Entradas del plan','El plan para la dirección del proyecto, el registro de interesados, los factores ambientales y los activos de la organización. El estándar se adapta a lo que ya existe, no al revés.'],
+['Técnicas y herramientas','Análisis de requisitos de comunicación, tecnología, modelos y métodos de comunicación, y reuniones. Los sistemas de gestión de la información guardan los documentos en un repositorio con control de versiones.'],
+['Fuentes de información','Organigramas, relaciones de responsabilidad, disciplinas involucradas, número de personas y ubicaciones, necesidades de información interna y externa, y requisitos del registro de interesados.'],
+['Control de versiones','Las versiones se escriben con dos cifras (1.2). Cada cambio se registra en el cuadro de control de revisiones: versión, autor, descripción y fecha.']],
+lab:'canales',
+quiz:[['¿Cuántos canales hay con 6 interesados?',['12','15','30'],1,'6 × 5 / 2 = 15.'],
+['Un documento pasa de la versión 1.4 a 2.0 cuando…',['Se corrige una tilde','Tiene cambios significativos','Se cambia la fuente'],1,'El dígito de la izquierda sube con cambios grandes.'],
+['El esquema formal de comunicaciones sirve para…',['Que todos hablen con todos','Reducir ruido y errores en los mensajes','Eliminar reuniones'],1,'Define conductos formales para que el mensaje llegue bien.']]},
+
+{t:'Gestión de los riesgos',e:'Escenario 7',yt:'matriz de riesgos probabilidad impacto proyectos',
+sub:'Identificar, analizar y priorizar riesgos con nivel de impacto y probabilidad de ocurrencia, y seguirlos cada semana con el Top N.',
+obj:['Definir riesgo, impacto y probabilidad de ocurrencia.','Construir y actualizar un Top N de riesgos.','Diferenciar plan de mitigación y plan de contingencia.'],
+act:'Diligenciar el Plan de Gestión de Riesgos del proyecto con al menos 8 riesgos. Calcular su exposición (impacto × probabilidad), ordenar el Top N y escribir para cada uno su plan de mitigación y su plan de contingencia.',
+fm:['riesgos'],
+sc:[{k:'title',h:'¿Qué es un riesgo?',s:'Un evento incierto que puede alterar el flujo del proyecto',c:'Un riesgo es un evento que puede alterar el proyecto, de forma negativa o favorable. Si no se identifica a tiempo, puede costar dinero, tiempo y la relación con el cliente.'},
+{k:'formula',h:'Exposición al riesgo',f:'Impacto (1–10) × Probabilidad (0–1)',s:'Impacto 10 = catastrófico',c:'El impacto se mide de 1 a 10, donde 10 es catastrófico. La probabilidad va de 0 a 100 por ciento y se pasa a decimal. Al multiplicarlos priorizamos.'},
+{k:'heat',h:'Matriz de riesgos',c:'En la matriz cruzamos probabilidad e impacto. Arriba a la derecha están los riesgos que se atienden primero.'},
+{k:'compare',h:'Mitigación y contingencia',i:['Mitigación: evitar que ocurra','Contingencia: actuar si ocurre'],c:'El plan de mitigación busca evitar el riesgo. El plan de contingencia está listo para actuar si el riesgo se presenta.'},
+{k:'bars',h:'Top N semanal',c:'El Top N se actualiza cada semana, el mismo día y a la misma hora. Con el tiempo, la probabilidad debería bajar, aunque el impacto pueda subir.'}],
+th:[['Por qué gestionar riesgos','Los riesgos nunca están contemplados en el flujo normal del proyecto. La gestión busca maximizar la probabilidad e impacto de los eventos positivos y reducir los de los negativos.'],
+['Nivel de impacto','Puede expresarse como bajo, medio y alto, o en una escala de 1 a 10. Un 10 significa que el proyecto terminaría perdiendo todo lo invertido.'],
+['Top N de riesgos','Cada riesgo tiene nombre, identificador único (que nunca se reutiliza), impacto, probabilidad y descripción. Se ordena de mayor a menor exposición y se actualiza semanalmente con la misma periodicidad.'],
+['Seguimiento en el tiempo','Con la matriz de riesgos y tiempo se grafica el comportamiento de cada riesgo semana a semana. Un riesgo que desaparece puede quedar con probabilidad cero.']],
+lab:'riesgo',
+quiz:[['Impacto 8 y probabilidad 40 %. ¿Cuál es la exposición?',['3,2','48','0,32'],0,'8 × 0,40 = 3,2.'],
+['Si un riesgo desaparece, su identificador…',['Se le asigna a un riesgo nuevo','No se vuelve a usar','Se borra la tabla'],1,'El identificador es único e irrepetible en todo el proyecto.'],
+['Tener un servidor de respaldo listo por si cae el principal es un plan de…',['Mitigación','Contingencia','Calidad'],1,'La contingencia actúa cuando el riesgo ya se presentó.']]},
+
+{t:'Integración e interesados',e:'Escenario 8',yt:'acta de constitucion del proyecto project charter',
+sub:'La gestión de la integración, el Project Charter, el control integrado de cambios, el cierre y la gestión de los interesados.',
+obj:['Enumerar las seis etapas de la gestión de la integración.','Elaborar un Acta de Constitución completa.','Clasificar a los interesados según su poder e interés.'],
+act:'Entrega final: Acta de Constitución completa del proyecto del grupo, registro de interesados clasificados y Acta de Cierre de la fase. Socialización de 10 minutos por grupo.',
+fm:['acta','cierre','traza','propuesta'],
+sc:[{k:'title',h:'La integración',s:'Une todos los grupos de procesos del proyecto',c:'La integración reúne a todos los grupos de procesos y les da continuidad durante todo el cronograma. Un buen comienzo anticipa un buen final.'},
+{k:'steps',h:'6 etapas de la integración',i:['Acta de constitución','Plan para la dirección','Dirigir el trabajo','Monitorear y controlar','Control de cambios','Cerrar'],c:'El PMI propone seis etapas, desde desarrollar el acta de constitución hasta cerrar el proyecto o la fase.'},
+{k:'grid',h:'Entradas del Project Charter',i:['Enunciado del trabajo','Caso de negocio','Acuerdos','Factores ambientales','Activos de la organización'],c:'Para el Project Charter se usan el enunciado del trabajo, el caso de negocio, los acuerdos, los factores ambientales y los activos de la organización.'},
+{k:'quad',h:'Gestión de los interesados',c:'Cada interesado aportó algo y espera algo diferente. Identificarlos y clasificarlos ayuda a decidir cómo involucrar a cada uno.'},
+{k:'title',h:'Cierre del proyecto',s:'Se documenta y se firma el Acta de Cierre',c:'Al final se cierran todas las actividades, contratos y acuerdos, y se firma el acta de cierre del proyecto o de la fase.'}],
+th:[['Etapas de la integración','Desarrollar el acta de constitución, desarrollar el plan para la dirección del proyecto, dirigir y gestionar el trabajo, monitorear y controlar el trabajo, realizar el control integrado de cambios y cerrar el proyecto o fase.'],
+['El Project Charter','Autoriza formalmente el proyecto y le da al director la autoridad para asignar recursos. Contiene propósito, objetivos medibles, criterios de éxito, requisitos de alto nivel, supuestos, restricciones, riesgos de alto nivel, hitos, presupuesto resumido, interesados, director y patrocinador.'],
+['Caso de negocio y acuerdos','El caso de negocio analiza el sector y la demanda para asegurar que la inversión sea viable. Los acuerdos pueden ser contratos, memorandos de entendimiento, SLA, cartas o correos.'],
+['Gestión de los interesados','Cuatro procesos: identificar, planificar la gestión, gestionar la participación y controlar la participación. Una herramienta complementaria muy usada es la matriz de poder e interés.']],
+lab:'interesados',
+quiz:[['¿Qué documento autoriza formalmente el proyecto?',['El Acta de Cierre','El Project Charter','El Plan de Pruebas'],1,'El acta de constitución (Project Charter) autoriza el proyecto.'],
+['Un SLA es un ejemplo de…',['Acuerdo','Riesgo','Paquete de trabajo'],0,'Los acuerdos pueden ser contratos, MOU, SLA, cartas, etc.'],
+['Un interesado con alto poder y alto interés se debe…',['Monitorear de lejos','Gestionar de cerca','Ignorar'],1,'Se involucra de forma activa y frecuente.']]}];
+
+/* ---------- NAV / ROUTER ---------- */
+const done=store.get('gp-done',{});
+function renderNav(cur){$('#nav').innerHTML=`<a href="#inicio" class="${cur==0?'on':''}">Inicio</a>`+C.map((c,i)=>`<a href="#clase-${i+1}" class="${cur==i+1?'on':''}">${done[i+1]?'<span class="ok"></span>':''}Clase ${i+1}</a>`).join('');const on=$('#nav .on');on&&on.scrollIntoView({block:'nearest',inline:'nearest'})}
+function cleanup(){observers.forEach(o=>o.disconnect());observers=[];timers.forEach(clearInterval);timers=[];try{speechSynthesis.cancel()}catch(e){}}
+function route(){cleanup();const m=location.hash.match(/^#clase-([1-8])$/);const n=m?+m[1]:0;renderNav(n);n?renderClass(n):renderHome();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+
+/* ---------- INICIO ---------- */
+function renderHome(){
+const map={};C.forEach((c,i)=>c.fm.forEach(k=>(map[k]=map[k]||[]).push(i+1)));
+$('#main').innerHTML=`<section class="band hero"><div class="wrap">
+<div><h1>Gerencia de Proyectos Informáticos</h1>
+<p>Ocho clases dinámicas, una por cada escenario del módulo. Cada clase trae su guion de 2 horas, un video animado, la explicación, un laboratorio con gráficas para practicar en vivo, el formato de trabajo que corresponde y un quiz de cierre.</p>
+<p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn l" href="#clase-1" style="text-decoration:none">Empezar por la clase 1</a><a class="btn g" href="#formatos" style="text-decoration:none;color:#fff;border-color:#fff">Ver formatos</a></p></div>
+<div class="fig" id="hfig"><svg role="img" aria-label="Ciclo de los cinco grupos de procesos"></svg></div></div></section>
+<section class="band"><div class="wrap"><h2>Las ocho clases</h2><p>Avance guardado en este navegador: ${Object.keys(done).length} de 8 clases marcadas como dictadas.</p>
+<div class="grid8">${C.map((c,i)=>`<a class="cls" href="#clase-${i+1}"><span class="n">${i+1}</span><span class="tag"> ${c.e}</span><h3>${c.t}</h3><p>${c.sub}</p></a>`).join('')}</div></div></section>
+<section class="band" id="formatos" style="background:var(--pan)"><div class="wrap"><h2>Formatos y en qué clase se usan</h2>
+<p>Estos son los formatos del paquete PMOInformática. Cada clase indica cuáles se trabajan en la práctica y cómo diligenciarlos.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Formato</th><th>Tipo de archivo</th><th>Clases</th></tr></thead><tbody>
+${Object.keys(F).map(k=>`<tr><td>${F[k][0]} ${flink(k)}</td><td>${F[k][1]}</td><td>${(map[k]||[]).map(n=>`<a href="#clase-${n}">Clase ${n}</a>`).join(', ')}</td></tr>`).join('')}</tbody></table></div></div></section>`;
+fig($('#hfig'),(s,W,H)=>{const cx=W/2,cy=H/2,R=Math.min(W,H)*.36,g=['Inicio','Planeación','Ejecución','Control','Cierre'],col=['#ffb4a0','#e9dcff','#5fe0c0','#ffd36b','#ffb4a0'];
+let o=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-dasharray="6 8"><animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="40s" repeatCount="indefinite"/></circle>`;
+o+=`<circle cx="${cx}" cy="${cy}" r="${R*.48}" fill="rgba(255,255,255,.08)"/><text x="${cx}" y="${cy-6}" text-anchor="middle" fill="#fff" font-family="Sora" font-weight="700" font-size="${Math.max(16,R*.17)}">Proyecto</text><text x="${cx}" y="${cy+R*.14}" text-anchor="middle" fill="#e9dcff" font-size="${Math.max(12,R*.09)}">10 áreas · 8 clases</text>`;
+g.forEach((t,i)=>{const a=-Math.PI/2+i*2*Math.PI/5,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a),w=Math.max(92,R*.62);o+=`<g class="pop" style="--d:${i*.25}s"><rect x="${x-w/2}" y="${y-20}" width="${w}" height="40" rx="20" fill="${col[i]}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-family="Sora" font-weight="600" font-size="14" fill="#2a1145">${t}</text></g>`});
+s.innerHTML=o})}
+
+/* ---------- VIDEO ANIMADO ---------- */
+function sceneSVG(sc){const P='#ffb4a0',L='#e9dcff',T='#5fe0c0';let o=`<rect width="800" height="450" fill="#1b0f2c"/><circle cx="720" cy="70" r="120" fill="#2a1845"/><text x="40" y="62" font-family="Sora" font-weight="700" font-size="32" fill="#fff" class="pop">${esc(sc.h)}</text>`;
+const it=sc.i||[];
+if(sc.k=='title'){o+=`<g class="pop" style="--d:.3s"><use href="#sello" x="330" y="120" width="140" height="140"/></g><text x="400" y="320" text-anchor="middle" font-size="24" fill="${L}" class="pop" style="--d:.7s">${esc(sc.s)}</text>`}
+if(sc.k=='steps'){const n=it.length,w=Math.min(170,(720-(n-1)*12)/n);it.forEach((t,j)=>{const x=40+j*(w+12),y=180+(j%2)*70;o+=`<g class="pop" style="--d:${.3+j*.45}s"><rect x="${x}" y="${y}" width="${w}" height="84" rx="14" fill="${j%2?T:P}"/><text x="${x+12}" y="${y+28}" font-family="Sora" font-weight="700" font-size="18" fill="#2a1145">${j+1}</text>${wrapT(t,x+12,y+52,w-20,15,'#2a1145')}</g>`})}
+if(sc.k=='cycle'){const n=it.length;o+=`<circle cx="400" cy="250" r="140" fill="none" stroke="#4a3468" stroke-width="3" stroke-dasharray="8 10" class="spin"/>`;it.forEach((t,j)=>{const a=-Math.PI/2+j*2*Math.PI/n,x=400+140*Math.cos(a),y=250+140*Math.sin(a);o+=`<g class="pop" style="--d:${.3+j*.4}s"><rect x="${x-70}" y="${y-22}" width="140" height="44" rx="22" fill="${[P,L,T,'#ffd36b','#ffb4a0'][j%5]}"/><text x="${x}" y="${y+6}" text-anchor="middle" font-family="Sora" font-weight="600" font-size="15" fill="#2a1145">${esc(t)}</text></g>`})}
+if(sc.k=='grid'){const cols=it.length>6?5:it.length>4?3:2,w=(720-(cols-1)*12)/cols;it.forEach((t,j)=>{const x=40+(j%cols)*(w+12),y=110+Math.floor(j/cols)*92;o+=`<g class="pop" style="--d:${.2+j*.25}s"><rect x="${x}" y="${y}" width="${w}" height="78" rx="12" fill="#2f1d4a" stroke="${j%2?T:P}" stroke-width="2"/>${wrapT(t,x+14,y+34,w-24,16,'#fff')}</g>`})}
+if(sc.k=='formula'){o+=`<text x="400" y="220" text-anchor="middle" font-family="Sora" font-weight="700" font-size="40" fill="${P}" class="pop" style="--d:.3s">${esc(sc.f)}</text><text x="400" y="290" text-anchor="middle" font-size="22" fill="${L}" class="pop" style="--d:.9s">${esc(sc.s)}</text>`}
+if(sc.k=='compare'){it.forEach((t,j)=>{const x=40+j*370;o+=`<g class="pop" style="--d:${.3+j*.6}s"><rect x="${x}" y="120" width="350" height="250" rx="18" fill="${j?T:P}"/>${wrapT(t,x+24,190,300,24,'#2a1145',true)}</g>`});o+=`<text x="400" y="255" text-anchor="middle" font-family="Sora" font-size="30" font-weight="700" fill="#fff">vs</text>`}
+if(sc.k=='tree'){const P2=[[400,120,0]],L2=[[200,230,1],[400,230,2],[600,230,3]],L3=[[140,340,4],[330,340,5],[470,340,6],[600,340,7]];[...L2.map(p=>[400,120,p]),[[200,230],[140,340]],[[400,230],[330,340]],[[400,230],[470,340]],[[600,230],[600,340]]].forEach((e,j)=>{const a=e[2]?[400,120]:e[0],b=e[2]?e[2]:e[1];o+=`<line x1="${a[0]}" y1="${a[1]+20}" x2="${b[0]}" y2="${b[1]-20}" stroke="#4a3468" stroke-width="2" class="pop" style="--d:${.4+j*.2}s"/>`});
+[...P2,...L2,...L3].forEach((p,j)=>{o+=`<g class="pop" style="--d:${.2+j*.25}s"><rect x="${p[0]-62}" y="${p[1]-20}" width="124" height="40" rx="10" fill="${j==0?P:j<4?L:T}"/><text x="${p[0]}" y="${p[1]+6}" text-anchor="middle" font-size="15" font-weight="600" fill="#2a1145">${esc(it[p[2]])}</text></g>`})}
+if(sc.k=='gantt'){const r=[[0,4,1],[4,3,1],[4,2,0],[7,5,1],[6,3,0],[12,3,1]];r.forEach((b,j)=>{o+=`<text x="40" y="${130+j*48}" font-size="15" fill="${L}">Actividad ${j+1}</text><rect x="${170+b[0]*36}" y="${112+j*48}" width="${b[1]*36}" height="26" rx="6" fill="${b[2]?P:T}" class="pop" style="--d:${.3+j*.35}s"/>`});o+=`<text x="560" y="420" font-size="15" fill="${P}">■ ruta crítica</text><text x="680" y="420" font-size="15" fill="${T}">■ holgura</text>`}
+if(sc.k=='bars'){const v=[-60,-25,-10,15,30,45,55,70];v.forEach((b,j)=>{const h=Math.abs(b)*1.8;o+=`<rect x="${80+j*85}" y="${b>0?260-h:260}" width="56" height="${h}" rx="6" fill="${b>0?T:P}" class="pop" style="--d:${.2+j*.25}s"/><text x="${108+j*85}" y="${b>0?285:250}" text-anchor="middle" font-size="13" fill="${L}">${j}</text>`});o+=`<line x1="60" y1="260" x2="760" y2="260" stroke="#fff" stroke-opacity=".4"/>`}
+if(sc.k=='fish'){o+=`<line x1="70" y1="260" x2="600" y2="260" stroke="#fff" stroke-width="4" class="pop"/><polygon points="600,225 720,260 600,295" fill="${P}" class="pop" style="--d:.3s"/><text x="640" y="320" font-size="15" fill="${L}">Defecto</text>`;['Personas','Métodos','Herramientas','Requisitos','Entorno','Medición'].forEach((t,j)=>{const x=150+(j%3)*150,up=j<3;o+=`<g class="pop" style="--d:${.5+j*.3}s"><line x1="${x}" y1="${up?140:380}" x2="${x+70}" y2="260" stroke="${T}" stroke-width="3"/><text x="${x-20}" y="${up?128:405}" font-size="16" fill="#fff">${t}</text></g>`})}
+if(sc.k=='net'){const n=7;let pts=[...Array(n)].map((_,j)=>[400+150*Math.cos(j*2*Math.PI/n-1.57),255+150*Math.sin(j*2*Math.PI/n-1.57)]);let k=0;for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)o+=`<line x1="${pts[a][0]}" y1="${pts[a][1]}" x2="${pts[b][0]}" y2="${pts[b][1]}" stroke="${T}" stroke-opacity=".6" class="pop" style="--d:${.2+(k++)*.08}s"/>`;pts.forEach(p=>o+=`<circle cx="${p[0]}" cy="${p[1]}" r="16" fill="${P}"/>`);o+=`<text x="640" y="420" font-size="18" fill="${L}">7 personas = 21 canales</text>`}
+if(sc.k=='heat'){for(let r=0;r<5;r++)for(let c=0;c<5;c++){const v=(r+c)/8;o+=`<rect x="${230+c*70}" y="${370-(r+1)*56}" width="66" height="52" rx="6" fill="${v>.6?'#e0472a':v>.35?'#ffb44a':'#2f9e78'}" opacity=".85" class="pop" style="--d:${(r+c)*.12}s"/>`}o+=`<text x="400" y="400" text-anchor="middle" font-size="15" fill="${L}">Probabilidad →</text><text x="200" y="230" text-anchor="end" font-size="15" fill="${L}">Impacto ↑</text>`}
+if(sc.k=='quad'){[['Mantener satisfecho',P],['Gestionar de cerca','#ff7a5c'],['Monitorear','#4a3468'],['Mantener informado',T]].forEach((q,j)=>{const x=220+(j%2)*190,y=100+Math.floor(j/2)*140;o+=`<g class="pop" style="--d:${.3+j*.35}s"><rect x="${x}" y="${y}" width="180" height="130" rx="12" fill="${q[1]}"/>${wrapT(q[0],x+14,y+40,150,17,j==2?'#fff':'#2a1145',true)}</g>`});o+=`<text x="400" y="400" text-anchor="middle" font-size="15" fill="${L}">Interés →</text><text x="205" y="240" text-anchor="end" font-size="15" fill="${L}">Poder ↑</text>`}
+return o}
+function wrapT(t,x,y,w,fs,fill,bold){const words=String(t).split(' '),per=Math.max(6,Math.floor(w/(fs*.55)));let lines=[''];words.forEach(wd=>{if((lines.at(-1)+' '+wd).trim().length>per)lines.push(wd);else lines[lines.length-1]=(lines.at(-1)+' '+wd).trim()});return lines.map((l,i)=>`<text x="${x}" y="${y+i*fs*1.25}" font-size="${fs}" font-weight="${bold?700:500}" fill="${fill}" font-family="${bold?'Sora':'Inter'}">${esc(l)}</text>`).join('')}
+function player(el,scenes){let i=0,t=0,play=false,voice=false;const D=8000;
+el.innerHTML=`<div class="player"><div class="screen"><svg viewBox="0 0 800 450" role="img" aria-label="Video-clase animado"></svg></div><div class="cap" aria-live="polite"></div><div class="ctrl"><button data-a="prev" aria-label="Escena anterior">◀</button><button data-a="play">▶ Reproducir</button><button data-a="next" aria-label="Escena siguiente">▶▶</button><span class="bar"><i></i></span><span style="font-size:13px;opacity:.8" class="num"></span><button data-a="voz">🔈 Narración</button></div></div>`;
+const svg=$('svg',el),cap=$('.cap',el),bar=$('.bar i',el),pb=$('[data-a=play]',el),num=$('.num',el),vb=$('[data-a=voz]',el);
+const show=()=>{svg.innerHTML=sceneSVG(scenes[i]);cap.textContent=scenes[i].c;num.textContent=(i+1)+' / '+scenes.length;t=0;speak()};
+const speak=()=>{try{speechSynthesis.cancel();if(voice&&play){const u=new SpeechSynthesisUtterance(scenes[i].c);u.lang='es-ES';u.rate=1;speechSynthesis.speak(u)}}catch(e){}};
+const go=d=>{i=(i+d+scenes.length)%scenes.length;show()};
+el.addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;if(a=='prev')go(-1);if(a=='next')go(1);
+if(a=='play'){play=!play;pb.textContent=play?'❚❚ Pausa':'▶ Reproducir';if(play)speak();else try{speechSynthesis.cancel()}catch(e){}}
+if(a=='voz'){voice=!voice;vb.classList.toggle('on',voice);vb.textContent=voice?'🔊 Narración activa':'🔈 Narración';speak()}});
+timers.push(setInterval(()=>{if(!play)return;let speaking=false;try{speaking=voice&&speechSynthesis.speaking}catch(e){}t+=100;bar.style.width=Math.min(100,t/D*100)+'%';if(t>=D&&!speaking){if(i==scenes.length-1){play=false;pb.textContent='↺ Repetir';i=-1;}else go(1);if(i==-1){i=0;show();bar.style.width='0'}}},100));
+show()}
+
+/* ---------- VISTA DE CLASE ---------- */
+function renderClass(n){const c=C[n-1];
+const ag=[['0–10′','Apertura: saludo, pregunta detonante y objetivos de la sesión.'],['10–20′','Video-clase animado (con narración o explicado por la docente).'],['20–55′','Explicación guiada de los conceptos de la lectura.'],['55–95′','Laboratorio en vivo y práctica por grupos con el formato.'],['95–110′','Quiz de cierre y retroalimentación.'],['110–120′','Compromisos: avance del formato para la próxima clase.']];
+$('#main').innerHTML=`<section class="band chead"><div class="wrap"><span class="n">Clase ${n} · ${c.e} · Lectura fundamental</span><h1>${c.t}</h1><p>${c.sub}</p></div></section>
+<section class="band"><div class="wrap sec">
+<div><h2>Video-clase</h2><div id="vid"></div><p class="note" style="margin-top:8px">Video animado propio de la clase. Para ampliar con videos externos: <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(c.yt)}">buscar “${esc(c.yt)}” en YouTube</a>.</p></div>
+<div><h2>Guion de la clase (2 horas)</h2><div class="pan"><h3>Objetivos</h3><ul>${c.obj.map(o=>`<li>${o}</li>`).join('')}</ul>
+<div class="agenda">${ag.map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('')}</div></div></div></div></section>
+<section class="band" style="background:var(--pan)"><div class="wrap"><h2>Explicación</h2><div class="sec theory">${c.th.map(t=>`<div><h3>${t[0]}</h3><p>${t[1]}</p></div>`).join('')}</div></div></section>
+<section class="band"><div class="wrap"><h2>Laboratorio en vivo</h2><div id="lab"></div></div></section>
+<section class="band" style="background:var(--pan)"><div class="wrap sec">
+<div><h2>Práctica con formatos</h2><p>${c.act}</p>${c.fm.map(k=>`<div class="fmt"><span class="ic" style="background:${F[k][2]}">${F[k][1].split(' ')[0].replace('.','').toUpperCase()}</span><span><b>${F[k][0]}</b><small>${F[k][1]} · carpeta Formatos ${flink(k)}</small></span></div>`).join('')}</div>
+<div><h2>Quiz de cierre</h2><form id="quiz">${c.quiz.map((q,i)=>`<div class="q"><b>${i+1}. ${q[0]}</b>${q[1].map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join('')}<div class="fb" id="fb${i}"></div></div>`).join('')}
+<p style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" type="submit">Calificar</button><span id="score" style="font-weight:600"></span></p></form>
+<p style="margin-top:20px"><button class="btn g" id="mark">${done[n]?'✓ Clase dictada':'Marcar clase como dictada'}</button></p>
+<p style="display:flex;gap:10px;flex-wrap:wrap">${n>1?`<a class="btn g" style="text-decoration:none" href="#clase-${n-1}">← Clase ${n-1}</a>`:''}${n<8?`<a class="btn" style="text-decoration:none" href="#clase-${n+1}">Clase ${n+1} →</a>`:''}</p></div></div></section>`;
+player($('#vid'),c.sc);
+$('#quiz').addEventListener('submit',e=>{e.preventDefault();let ok=0;c.quiz.forEach((q,i)=>{const v=$(`input[name=q${i}]:checked`);const f=$('#fb'+i);if(!v){f.className='fb n';f.textContent='Elige una respuesta.';return}const y=+v.value==q[2];ok+=y;f.className='fb '+(y?'y':'n');f.textContent=(y?'Correcto. ':'No es esa. ')+q[3]});$('#score').textContent=`Puntaje: ${ok} de ${c.quiz.length} · Nota ${(ok/c.quiz.length*5).toFixed(1)}`});
+$('#mark').addEventListener('click',()=>{done[n]=!done[n];if(!done[n])delete done[n];store.set('gp-done',done);$('#mark').textContent=done[n]?'✓ Clase dictada':'Marcar clase como dictada';renderNav(n)});
+LABS[c.lab]($('#lab'))}
+
+/* ---------- LABORATORIOS ---------- */
+const LABS={
+triple(el){el.innerHTML=`<div class="sec"><div class="pan"><h3>La triple restricción</h3><p>Mueve alcance, tiempo y costo. Si el alcance crece y no das más tiempo ni dinero, la calidad cae.</p>
+${['Alcance (funcionalidades)','Tiempo (semanas)','Costo (millones)'].map((l,i)=>`<label>${l}: <b id="tv${i}"></b></label><input type="range" id="tr${i}" min="${[5,4,10][i]}" max="${[40,40,200][i]}" value="${[20,16,80][i]}">`).join('')}
+<div class="kpi"><div><b id="tq"></b><span>Calidad esperada</span></div><div><b id="th"></b><span>Horas disponibles (equipo de 4)</span></div></div></div>
+<div class="pan"><h3>Esfuerzo de cada grupo de procesos en el tiempo</h3><div class="fig" id="tfig"><svg role="img" aria-label="Curvas de esfuerzo de los grupos de procesos"></svg></div></div></div>`;
+const up=()=>{const a=+$('#tr0').value,t=+$('#tr1').value,k=+$('#tr2').value;$('#tv0').textContent=a;$('#tv1').textContent=t;$('#tv2').textContent=k;const q=Math.max(0,Math.min(100,Math.round(100*Math.min(t/(a*.8),k/(a*4)))));$('#tq').textContent=q+' %';$('#tq').style.color=q<60?'var(--cor)':'var(--tea)';$('#th').textContent=(t*4*40).toLocaleString('es-CO')+' h'};
+$$('input',el).forEach(i=>i.addEventListener('input',up));up();
+fig($('#tfig'),(s,W,H)=>{const g=[['Inicio',.08,.06,'#7a52b3'],['Planeación',.25,.12,'#11817c'],['Ejecución',.55,.18,'#e0472a'],['Control',.5,.3,'#c99a1b'],['Cierre',.93,.05,'#4b1f7e']],pad=30;let o=`<line x1="${pad}" y1="${H-pad}" x2="${W-10}" y2="${H-pad}" stroke="currentColor" opacity=".3"/><text x="${W-10}" y="${H-8}" text-anchor="end" font-size="13" fill="currentColor" opacity=".7">Tiempo del proyecto →</text>`;
+g.forEach((c,j)=>{let d='';for(let x=0;x<=1.001;x+=.02){const y=Math.exp(-((x-c[1])**2)/(2*c[2]**2))*(j==3?.55:1);d+=(x?'L':'M')+(pad+x*(W-pad-10))+','+(H-pad-y*(H-pad*2-20))}o+=`<path d="${d}" fill="none" stroke="${c[3]}" stroke-width="3"/>`;const px=pad+c[1]*(W-pad-10);o+=`<text x="${Math.min(W-60,Math.max(40,px))}" y="${H-pad-(j==3?.55:1)*(H-pad*2-20)-8}" text-anchor="middle" font-size="13" font-weight="600" fill="${c[3]}">${c[0]}</text>`});s.innerHTML=o})},
+
+cpm(el){const A=[['Levantar requisitos',5,[]],['Diseño de arquitectura',4,[1]],['Diseño de interfaz',3,[1]],['Desarrollo backend',8,[2]],['Desarrollo frontend',6,[3]],['Manual de usuario',3,[3]],['Integración y pruebas',4,[4,5]],['Capacitación',2,[7]],['Cierre y entrega',1,[6,8]]];
+el.innerHTML=`<div class="pan"><p>Cambia las duraciones (días) y observa cómo se recalcula la ruta crítica. <span style="color:var(--cor);font-weight:600">■ Ruta crítica</span> · <span style="color:var(--tea);font-weight:600">■ Con holgura</span> (la línea gris es la holgura).</p>
+<div class="kpi"><div><b id="cd"></b><span>Duración del proyecto</span></div><div><b id="cr" style="font-size:20px"></b><span>Ruta crítica (ID)</span></div></div>
+<div class="gantt" id="gt"></div><p class="note" style="margin-top:10px">Ejemplo de proyecto de software para la clase. Llévalo al formato Diagrama de Gantt.xlsx con tus propias actividades.</p></div>`;
+const calc=()=>{const n=A.length,ES=[],EF=[];A.forEach((a,i)=>{ES[i]=Math.max(0,...a[2].map(p=>EF[p-1]));EF[i]=ES[i]+a[1]});const T=Math.max(...EF),LF=Array(n).fill(T),LS=[];for(let i=n-1;i>=0;i--){const succ=A.map((b,j)=>b[2].includes(i+1)?j:-1).filter(j=>j>=0);LF[i]=succ.length?Math.min(...succ.map(j=>LS[j])):T;LS[i]=LF[i]-A[i][1]}
+$('#cd').textContent=T+' días';$('#cr').textContent=A.map((a,i)=>LS[i]-ES[i]==0?i+1:0).filter(Boolean).join(' → ');
+$('#gt').innerHTML=`<div class="row" style="font-weight:600;color:var(--mute)"><span>ID · Actividad · Pred.</span><span>Días</span><span>Día 0 → ${T}</span></div>`+A.map((a,i)=>{const sl=LS[i]-ES[i];return `<div class="row"><span>${i+1}. ${a[0]} <span class="note">${a[2].length?'← '+a[2].join(','):''}</span></span><span><input type="number" min="1" max="30" value="${a[1]}" data-i="${i}" aria-label="Duración ${a[0]}" style="width:3.6em;padding:4px 6px;min-height:34px"></span><span class="trk"><i class="${sl==0?'c':''}" style="left:${ES[i]/T*100}%;width:${a[1]/T*100}%"></i>${sl?`<s style="left:${EF[i]/T*100}%;width:${sl/T*100}%"></s>`:''}</span></div>`}).join('')};
+el.addEventListener('change',e=>{const i=e.target.dataset.i;if(i!=null){A[i][1]=Math.max(1,Math.min(30,+e.target.value||1));calc()}});calc()},
+
+flujo(el){const P={cli:150,cre:12,pre:130000,tasa:2,imp:19,ss:30,inv:42000000,arr:2500000,serv:700000};
+el.innerHTML=`<div class="sec"><div class="pan"><h3>Parámetros</h3>
+${[['cli','Clientes en el mes 1',10,600,10],['cre','Crecimiento mensual de clientes (%)',0,30,1],['pre','Precio mensual por cliente ($)',50000,300000,5000],['tasa','Tasa de oportunidad mensual (%)',0,6,.5],['imp','Impuesto sobre la utilidad (%)',0,35,1],['ss','Seguridad social y prestaciones (%)',0,55,1]].map(p=>`<label>${p[1]}: <b id="v-${p[0]}"></b></label><input type="range" id="p-${p[0]}" min="${p[2]}" max="${p[3]}" step="${p[4]}" value="${P[p[0]]}">`).join('')}
+<p class="note">Nómina: 1 director ($6,5 M), 3 desarrolladores ($4,5 M c/u), 2 técnicos ($2,8 M c/u), 1 contador ($3 M). Inversión inicial: $42 M en equipos y adecuación. Arriendo $2,5 M y servicios $0,7 M al mes. Cifras de ejemplo para la clase.</p></div>
+<div><div class="kpi" id="fk"></div><div class="pan"><h3>Flujo neto por periodo y acumulado</h3><div class="fig" id="ffig"><svg role="img" aria-label="Flujo neto de efectivo"></svg></div></div></div></div>
+<div class="scroll" style="margin-top:16px"><table id="ft"></table></div>`;
+let rows=[];
+const calc=()=>{for(const k of ['cli','cre','pre','tasa','imp','ss'])P[k]=+$('#p-'+k).value;$('#v-cli').textContent=P.cli;$('#v-cre').textContent=P.cre+' %';$('#v-pre').textContent=cop(P.pre);$('#v-tasa').textContent=P.tasa+' %';$('#v-imp').textContent=P.imp+' %';$('#v-ss').textContent=P.ss+' %';
+const nom=(6.5e6+3*4.5e6+2*2.8e6+3e6)*(1+P.ss/100),fij=P.arr+P.serv;rows=[{p:0,ing:0,egr:P.inv,ub:-P.inv,im:0,un:-P.inv}];
+for(let t=1;t<=12;t++){const cl=Math.round(P.cli*(1+P.cre/100)**(t-1)),ing=cl*P.pre,egr=nom+fij,ub=ing-egr,im=ub>0?ub*P.imp/100:0;rows.push({p:t,cl,ing,egr,ub,im,un:ub-im})}
+let acc=0,vpn=0,pr=null;rows.forEach(r=>{acc+=r.un;r.acc=acc;vpn+=r.un/(1+P.tasa/100)**r.p;if(pr==null&&acc>=0&&r.p>0)pr=r.p});
+$('#fk').innerHTML=`<div><b style="color:${vpn<0?'var(--cor)':'var(--tea)'}">${mil(vpn)}</b><span>VPN a ${P.tasa} % mensual</span></div><div><b>${mil(nom+fij)}</b><span>Egresos fijos por mes</span></div><div><b>${Math.ceil((nom+fij)/P.pre)}</b><span>Clientes para cubrir egresos</span></div><div><b>${pr?'Mes '+pr:'No en 12 meses'}</b><span>Recuperación de la inversión</span></div>`;
+$('#ft').innerHTML=`<thead><tr><th>Periodo</th><th class="r">Clientes</th><th class="r">Ingresos</th><th class="r">Egresos</th><th class="r">Utilidad bruta</th><th class="r">Impuestos</th><th class="r">Utilidad neta</th><th class="r">Acumulado</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.p}</td><td class="r">${r.cl??'—'}</td><td class="r">${cop(r.ing)}</td><td class="r">${cop(r.egr)}</td><td class="r">${cop(r.ub)}</td><td class="r">${cop(r.im)}</td><td class="r" style="color:${r.un<0?'var(--cor)':'var(--tea)'}">${cop(r.un)}</td><td class="r">${cop(r.acc)}</td></tr>`).join('')}</tbody>`;draw()};
+const draw=fig($('#ffig'),(s,W,H)=>{if(!rows.length)return;const pad=44,mx=Math.max(...rows.map(r=>Math.max(Math.abs(r.un),Math.abs(r.acc))))||1,y0=H/2,sc=(H/2-24)/mx,bw=(W-pad-10)/rows.length;
+let o=`<line x1="${pad}" y1="${y0}" x2="${W}" y2="${y0}" stroke="currentColor" opacity=".35"/>`,d='';
+rows.forEach((r,i)=>{const x=pad+i*bw,h=Math.abs(r.un)*sc;o+=`<rect x="${x+bw*.15}" y="${r.un>0?y0-h:y0}" width="${bw*.7}" height="${Math.max(1,h)}" rx="3" fill="${r.un<0?'#e0472a':'#11817c'}"/>`;if(W>520||i%2==0)o+=`<text x="${x+bw/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${r.p}</text>`;d+=(i?'L':'M')+(x+bw/2)+','+(y0-r.acc*sc)});
+o+=`<path d="${d}" fill="none" stroke="#7a52b3" stroke-width="3"/><text x="${pad}" y="14" font-size="12" fill="#7a52b3" font-weight="600">— acumulado</text><text x="4" y="${y0+4}" font-size="12" fill="currentColor" opacity=".7">$0</text>`;s.innerHTML=o});
+$$('input',el).forEach(i=>i.addEventListener('input',calc));calc()},
+
+pareto(el){const D=[['Validación de formularios',42],['Errores de inicio de sesión',27],['Rendimiento lento',15],['Interfaz desalineada',9],['Reportes mal calculados',5],['Otros',2]];
+el.innerHTML=`<div class="sec"><div class="pan"><h3>Defectos encontrados en pruebas</h3><p>Edita las frecuencias. El Pareto se reordena y muestra qué causas suman el 80 %.</p>
+<table><tbody>${D.map((d,i)=>`<tr><td>${d[0]}</td><td class="r"><input type="number" min="0" max="500" value="${d[1]}" data-i="${i}" aria-label="${d[0]}"></td></tr>`).join('')}</tbody></table><p id="pmsg" style="margin-top:10px;font-weight:600"></p>
+<h3 style="margin-top:16px">Espina de pescado</h3><div class="fig" id="ifig" style="min-height:230px"><svg role="img" aria-label="Diagrama de Ishikawa"></svg></div></div>
+<div class="pan"><h3>Diagrama de Pareto</h3><div class="fig" id="pfig" style="min-height:420px"><svg role="img" aria-label="Diagrama de Pareto"></svg></div><p class="note">Datos de ejemplo. Con los defectos reales del Plan de Pruebas, repite el ejercicio.</p></div></div>`;
+const draw=fig($('#pfig'),(s,W,H)=>{const d=[...D].sort((a,b)=>b[1]-a[1]),tot=d.reduce((a,b)=>a+b[1],0)||1,mx=d[0][1]||1,pl=36,pr=40,pb=W<520?40:70,pt=20,bw=(W-pl-pr)/d.length;let o='',acc=0,line='',cut=0;
+o+=`<line x1="${pl}" y1="${pt+(H-pt-pb)*.2}" x2="${W-pr}" y2="${pt+(H-pt-pb)*.2}" stroke="#e0472a" stroke-dasharray="5 5"/><text x="${W-pr+4}" y="${pt+(H-pt-pb)*.2+4}" font-size="12" fill="#e0472a">80%</text>`;
+d.forEach((x,i)=>{acc+=x[1];const pc=acc/tot,h=x[1]/mx*(H-pt-pb),X=pl+i*bw;if(pc<=.8||cut==0&&pc>.8)cut=i+1;o+=`<rect x="${X+bw*.12}" y="${H-pb-h}" width="${bw*.76}" height="${h}" rx="4" fill="${i<cut?'#4b1f7e':'#b7a3d4'}"/><text x="${X+bw/2}" y="${H-pb-h-6}" text-anchor="middle" font-size="12" fill="currentColor">${x[1]}</text>`;
+o+=W<520?`<text x="${X+bw/2}" y="${H-pb+16}" text-anchor="middle" font-size="12" fill="currentColor">${i+1}</text>`:`<text transform="translate(${X+bw/2},${H-pb+12}) rotate(-28)" text-anchor="end" font-size="12" fill="currentColor">${esc(x[0].length>18?x[0].slice(0,17)+'…':x[0])}</text>`;line+=(i?'L':'M')+(X+bw/2)+','+(pt+(1-pc)*(H-pt-pb))});
+o+=`<path d="${line}" fill="none" stroke="#e0472a" stroke-width="2.5"/>`;s.innerHTML=o;let a2=0;const top=d.filter(x=>{const r=a2/tot<.8;a2+=x[1];return r});$('#pmsg').textContent=`${top.length} de ${d.length} causas explican el ${Math.round(top.reduce((a,b)=>a+b[1],0)/tot*100)} % de los defectos: atiéndelas primero.`});
+el.addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){D[i][1]=Math.max(0,+e.target.value||0);draw()}});
+fig($('#ifig'),(s,W,H)=>{const y=H/2,e=W-110;let o=`<line x1="10" y1="${y}" x2="${e}" y2="${y}" stroke="currentColor" stroke-width="3"/><rect x="${e}" y="${y-22}" width="100" height="44" rx="8" fill="#e0472a"/><text x="${e+50}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">Defectos</text>`;
+['Personas','Métodos','Herramientas','Requisitos','Entorno','Medición'].forEach((t,i)=>{const x=30+(i%3)*((e-40)/3),up=i<3;o+=`<line x1="${x}" y1="${up?24:H-24}" x2="${x+40}" y2="${y}" stroke="#11817c" stroke-width="2"/><text x="${x}" y="${up?16:H-8}" font-size="13" fill="currentColor">${t}</text>`});s.innerHTML=o})},
+
+raci(el){const R=['Gerente','Analista','Desarrollador','QA','Cliente'],A=['Acta de constitución','Levantar requisitos','Desarrollo','Plan de pruebas','Aprobar entregables'];
+const M=store.get('gp-raci',[['A','C','I','I','C'],['A','R','C','C','C'],['A','C','R','C','I'],['A','C','C','R','I'],['R','I','I','C','A']]);
+el.innerHTML=`<div class="sec"><div class="pan"><h3>Matriz RACI</h3><p>Toca cada casilla para cambiar: R (ejecuta), A (rinde cuentas), C (consultado), I (informado). Regla: una sola A por actividad.</p>
+<div class="scroll"><table class="raci"><thead><tr><th>Actividad</th>${R.map(r=>`<th>${r}</th>`).join('')}</tr></thead><tbody id="rb"></tbody></table></div><p id="rmsg" style="font-weight:600;margin-top:8px"></p></div>
+<div class="pan"><h3>¿Hacer o comprar? Módulo de pagos en línea</h3>
+<label>Horas de desarrollo propio: <b id="hv"></b></label><input type="range" id="hh" min="80" max="800" step="20" value="320">
+<label>Tarifa por hora del equipo: <b id="tv"></b></label><input type="range" id="ht" min="30000" max="150000" step="5000" value="60000">
+<label>Pasarela comprada: costo mensual <b id="mv"></b></label><input type="range" id="hm" min="200000" max="3000000" step="100000" value="900000">
+<label>Meses de uso considerados: <b id="nv"></b></label><input type="range" id="hn" min="6" max="48" step="6" value="24">
+<div id="hbars" style="margin-top:12px"></div><p id="hmsg" style="font-weight:600"></p><p class="note">Cifras de ejemplo. Además del costo, pesan el tiempo disponible y la experticia del equipo.</p></div></div>`;
+const val=['R','A','C','I','–'];
+const paint=()=>{$('#rb').innerHTML=A.map((a,i)=>`<tr><td>${a}</td>${R.map((r,j)=>`<td><button data-i="${i}" data-j="${j}" data-v="${M[i][j]}" aria-label="${a} · ${r}">${M[i][j]}</button></td>`).join('')}</tr>`).join('');const bad=A.filter((a,i)=>M[i].filter(v=>v=='A').length!=1);$('#rmsg').textContent=bad.length?'Revisa: '+bad.join(', ')+' (deben tener exactamente una A).':'La matriz cumple la regla: una A por actividad.';$('#rmsg').style.color=bad.length?'var(--cor)':'var(--tea)';store.set('gp-raci',M)};
+el.addEventListener('click',e=>{const b=e.target.closest('.raci button');if(!b)return;const i=b.dataset.i,j=b.dataset.j;M[i][j]=val[(val.indexOf(M[i][j])+1)%val.length];paint()});paint();
+const hc=()=>{const h=+$('#hh').value,t=+$('#ht').value,m=+$('#hm').value,n=+$('#hn').value,mk=h*t+h*t*.15*n/12,bu=m*n,mx=Math.max(mk,bu);$('#hv').textContent=h+' h';$('#tv').textContent=cop(t);$('#mv').textContent=cop(m);$('#nv').textContent=n;
+$('#hbars').innerHTML=[['Hacer (desarrollo + 15 % anual de mantenimiento)',mk,'var(--pur)'],['Comprar (suscripción)',bu,'var(--tea)']].map(x=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${x[0]}</span><b style="white-space:nowrap">${mil(x[1])}</b></div><div class="meter"><i style="width:${x[1]/mx*100}%;background:${x[2]}"></i></div></div>`).join('');$('#hmsg').textContent=mk<bu?'Conviene hacerlo, si hay tiempo y experticia.':'Conviene comprarlo.'};
+['hh','ht','hm','hn'].forEach(k=>$('#'+k).addEventListener('input',hc));hc()},
+
+canales(el){let ver=[[1,0,'Versión inicial del plan de comunicaciones']];
+el.innerHTML=`<div class="sec"><div class="pan"><h3>Canales potenciales</h3><label>Interesados (n): <b id="nv"></b></label><input type="range" id="nn" min="2" max="20" value="5">
+<div class="tabs"><button class="on" data-m="0">Todos con todos</button><button data-m="1">Con esquema formal</button></div>
+<div class="kpi"><div><b id="nc"></b><span id="nl">canales = n(n−1)/2</span></div></div><div class="fig" id="nfig"><svg role="img" aria-label="Red de canales de comunicación"></svg></div></div>
+<div class="pan"><h3>Control de versiones del documento</h3><p>Registra cambios y observa cómo cambia el número de versión.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><input id="vd" placeholder="Descripción del cambio" style="flex:1;min-width:180px"><button class="btn g" data-v="0">Cambio menor</button><button class="btn" data-v="1">Cambio significativo</button></p>
+<div class="kpi"><div><b id="vv"></b><span>Versión actual</span></div></div><div class="scroll"><table class="stack"><thead><tr><th>Versión</th><th>Autor</th><th>Descripción</th></tr></thead><tbody id="vt"></tbody></table></div></div></div>`;
+let mode=0;const draw=fig($('#nfig'),(s,W,H)=>{const n=+$('#nn').value,c=mode?n-1:n*(n-1)/2,R=Math.min(W,H)/2-26,cx=W/2,cy=H/2;$('#nv').textContent=n;$('#nc').textContent=c;$('#nl').textContent=mode?'canales con un gerente como centro (n−1)':'canales = n(n−1)/2';
+const p=[...Array(n)].map((_,i)=>[cx+R*Math.cos(i*2*Math.PI/n-1.57),cy+R*Math.sin(i*2*Math.PI/n-1.57)]);let o='';
+if(mode)p.slice(1).forEach(q=>o+=`<line x1="${p[0][0]}" y1="${p[0][1]}" x2="${q[0]}" y2="${q[1]}" stroke="#11817c" stroke-width="2"/>`);else for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)o+=`<line x1="${p[a][0]}" y1="${p[a][1]}" x2="${p[b][0]}" y2="${p[b][1]}" stroke="#7a52b3" stroke-opacity=".45"/>`;
+p.forEach((q,i)=>o+=`<circle cx="${q[0]}" cy="${q[1]}" r="${mode&&i==0?14:9}" fill="${mode&&i==0?'#e0472a':'#4b1f7e'}"/>`);s.innerHTML=o});
+$('#nn').addEventListener('input',draw);$$('.tabs button',el).forEach(b=>b.addEventListener('click',()=>{mode=+b.dataset.m;$$('.tabs button',el).forEach(x=>x.classList.toggle('on',x==b));draw()}));
+const pv=()=>{const l=ver.at(-1);$('#vv').textContent=l[0]+'.'+l[1];$('#vt').innerHTML=ver.map(v=>`<tr><td>${v[0]}.${v[1]}</td><td>Equipo del proyecto</td><td>${esc(v[2])}</td></tr>`).join('')};
+el.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const l=ver.at(-1),d=$('#vd').value.trim()||(b.dataset.v=='1'?'Cambio significativo':'Ajuste menor');ver.push(b.dataset.v=='1'?[l[0]+1,0,d]:[l[0],l[1]+1,d]);$('#vd').value='';pv()});pv()},
+
+riesgo(el){const R=store.get('gp-riesgos',[['Cambio de requisitos del cliente',7,60],['Renuncia de un desarrollador clave',8,25],['Retraso del proveedor de servidores',6,40],['Falla de seguridad en producción',10,15],['Subestimación de tiempos',5,70],['Baja adopción de los usuarios',6,30]]);
+el.innerHTML=`<div class="sec"><div class="pan"><h3>Top N de riesgos</h3><p>Edita impacto (1–10) y probabilidad (%). La exposición = impacto × probabilidad.</p><div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Riesgo</th><th class="r">Impacto</th><th class="r">Prob. %</th><th class="r">Exposición</th></tr></thead><tbody id="rt"></tbody></table></div>
+<p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input id="rn" placeholder="Nuevo riesgo" style="flex:1;min-width:160px"><button class="btn" id="ra">Agregar</button></p></div>
+<div class="pan"><h3>Matriz probabilidad × impacto</h3><div class="fig" id="hfig2" style="min-height:380px"><svg role="img" aria-label="Matriz de riesgos"></svg></div><p class="note">Los números son los ID del Top N. Zona roja: atender primero con plan de mitigación y contingencia.</p></div></div>`;
+const paint=()=>{const s=R.map((r,i)=>({id:i+1,r,e:r[1]*r[2]/100})).sort((a,b)=>b.e-a.e);$('#rt').innerHTML=s.map(x=>`<tr><td>R${x.id}</td><td>${esc(x.r[0])}</td><td class="r"><input type="number" min="1" max="10" value="${x.r[1]}" data-i="${x.id-1}" data-k="1" aria-label="Impacto"></td><td class="r"><input type="number" min="0" max="100" value="${x.r[2]}" data-i="${x.id-1}" data-k="2" aria-label="Probabilidad"></td><td class="r" style="font-weight:700;color:${x.e>=4?'var(--cor)':x.e>=2?'#c48a00':'var(--tea)'}">${x.e.toFixed(2).replace('.',',')}</td></tr>`).join('');store.set('gp-riesgos',R);draw()};
+const draw=fig($('#hfig2'),(s,W,H)=>{const pl=40,pb=34,w=W-pl-10,h=H-pb-10;let o='';for(let a=0;a<5;a++)for(let b=0;b<5;b++){const v=(a+b)/8;o+=`<rect x="${pl+b*w/5+2}" y="${10+(4-a)*h/5+2}" width="${w/5-4}" height="${h/5-4}" rx="6" fill="${v>.6?'#e0472a':v>.35?'#f0a63a':'#2f9e78'}" opacity=".28"/>`}
+o+=`<text x="${pl+w/2}" y="${H-6}" text-anchor="middle" font-size="13" fill="currentColor">Probabilidad (%) →</text><text transform="translate(14,${10+h/2}) rotate(-90)" text-anchor="middle" font-size="13" fill="currentColor">Impacto →</text>`;
+R.forEach((r,i)=>{const x=pl+r[2]/100*w,y=10+h-(r[1]/10)*h;o+=`<circle cx="${Math.min(pl+w-14,Math.max(pl+14,x))}" cy="${Math.min(10+h-14,Math.max(24,y))}" r="14" fill="#4b1f7e"/><text x="${Math.min(pl+w-14,Math.max(pl+14,x))}" y="${Math.min(10+h-14,Math.max(24,y))+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">R${i+1}</text>`});s.innerHTML=o});
+el.addEventListener('change',e=>{const i=e.target.dataset.i,k=e.target.dataset.k;if(i!=null){R[i][k]=k==1?Math.max(1,Math.min(10,+e.target.value||1)):Math.max(0,Math.min(100,+e.target.value||0));paint()}});
+$('#ra').addEventListener('click',()=>{const v=$('#rn').value.trim();if(v){R.push([v,5,50]);$('#rn').value='';paint()}});paint()},
+
+interesados(el){const I=store.get('gp-int',[['Patrocinador (gerencia)',1,1],['Usuarios finales',0,1],['Área de TI del cliente',1,0],['Proveedor de hosting',0,0],['Equipo de desarrollo',0,1],['Entidad reguladora',1,0]]);
+const K=['Propósito y justificación','Objetivos medibles y criterios de éxito','Requisitos de alto nivel','Supuestos y restricciones','Descripción y límites del proyecto','Riesgos de alto nivel','Cronograma resumido de hitos','Presupuesto resumido','Lista de interesados','Requisitos de aprobación','Director asignado y su autoridad','Patrocinador que autoriza'];const ck=store.get('gp-charter',[]);
+el.innerHTML=`<div class="sec"><div class="pan"><h3>Matriz poder / interés</h3><p>Ajusta el poder y el interés de cada interesado y mira en qué cuadrante queda.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Interesado</th><th>Poder</th><th>Interés</th></tr></thead><tbody id="it"></tbody></table></div>
+<div class="quad" id="iq" style="margin-top:12px"></div></div>
+<div class="pan"><h3>Lista de chequeo del Project Charter</h3><div class="meter"><i id="cm"></i></div><p id="cp" style="font-weight:600;margin:6px 0"></p><div class="chk">${K.map((k,i)=>`<label><input type="checkbox" data-c="${i}" ${ck.includes(i)?'checked':''}> ${k}</label>`).join('')}</div>
+<p class="note" style="margin-top:8px">Elementos mínimos del acta según el PMI. Úsala para revisar el formato Acta de Constitución de cada grupo.</p></div></div>`;
+const q=[['Mantener satisfecho',1,0,'#f4d7cf'],['Gestionar de cerca',1,1,'#f6b8a8'],['Monitorear',0,0,'var(--card)'],['Mantener informado',0,1,'#c9ece8']];
+const paint=()=>{$('#it').innerHTML=I.map((x,i)=>`<tr><td>${esc(x[0])}</td>${[1,2].map(k=>`<td><select data-i="${i}" data-k="${k}" aria-label="${k==1?'Poder':'Interés'}"><option value="1" ${x[k]?'selected':''}>Alto</option><option value="0" ${x[k]?'':'selected'}>Bajo</option></select></td>`).join('')}</tr>`).join('');
+$('#iq').innerHTML=`<div class="ax v">Poder →</div>`+q.map(c=>`<div style="background:${c[3]};color:#2a1145"><b>${c[0]}</b><br>${I.filter(x=>x[1]==c[1]&&x[2]==c[2]).map(x=>`<span class="chip">${esc(x[0])}</span>`).join('')}</div>`).join('')+`<div></div><div class="ax" style="grid-column:2/4">Interés →</div>`;store.set('gp-int',I)};
+el.addEventListener('change',e=>{const t=e.target;if(t.dataset.k){I[t.dataset.i][t.dataset.k]=+t.value;paint()}if(t.dataset.c!=null)cc()});
+const cc=()=>{const s=$$('[data-c]',el).filter(x=>x.checked).map(x=>+x.dataset.c);store.set('gp-charter',s);$('#cm').style.width=s.length/K.length*100+'%';$('#cp').textContent=`${s.length} de ${K.length} elementos completos`};paint();cc()}};
+
+if(!location.hash)history.replaceState(null,'','#inicio');route();
+}
+</script>
+</body>
+</html>
