@@ -342,7 +342,7 @@ function route(){cleanup();const m=location.hash.match(/^#clase-([1-8])$/);const
 window.addEventListener('hashchange',route);
 
 /* ---------- RÚBRICAS ---------- */
-const RUB=[{t:'Entrega previa 1 · Escenario 3',max:50,req:'Requisitos de forma, sin puntaje pero obligatorios: hojas preliminares (portada, contraportada, tabla de contenido, introducción y objetivos), norma APA e instructivo de lectura. Si faltan, se anota como observación.',it:[
+const RUB=[{t:'Entrega previa 1 · Escenario 3',max:50,req:'Requisitos de forma, sin puntaje pero obligatorios: hojas preliminares (portada, contraportada, tabla de contenido, introducción y objetivos), norma APA e instructivo de lectura. Revísenlos antes de entregar.',it:[
 ['Plan de la gestión del alcance','Explica cómo se define, valida y controla el alcance; enunciado con entregables, exclusiones, supuestos y restricciones.',5],
 ['EDT','Descomposición jerárquica orientada a entregables hasta paquetes de trabajo, codificada y que cubre el 100 % del alcance.',5],
 ['Diccionario de la EDT','Cada paquete con código, descripción, responsable, criterios de aceptación, duración y costo.',5],
@@ -353,7 +353,7 @@ const RUB=[{t:'Entrega previa 1 · Escenario 3',max:50,req:'Requisitos de forma,
 ['Cronograma del proyecto','Fechas de inicio y fin, hitos y coherencia con el listado de actividades y el Gantt.',5],
 ['Plan de la gestión de costos','Unidades, precisión, método de estimación, presupuesto con reservas y forma de control.',5],
 ['Flujo neto de efectivo','Hoja de cálculo con periodo 0, ingresos y egresos por periodo, flujo neto y acumulado con fórmulas.',5]]},
-{t:'Entrega previa 2 · Escenario 5',max:100,req:'Lleva norma APA. Se revisa también que lo de la entrega 1 tenga las correcciones indicadas.',it:[
+{t:'Entrega previa 2 · Escenario 5',max:100,req:'Lleva norma APA. Incluyan también las correcciones que recibieron en la entrega 1.',it:[
 ['Plan de la gestión de calidad','Estándares y métricas de calidad, actividades de aseguramiento y control, listas de verificación.',10],
 ['Diagramas de casos de uso','UML con actores, casos y relaciones (include/extend), coherentes con los requerimientos.',10],
 ['Diagrama de clases','Clases con atributos, métodos, relaciones y multiplicidad.',10],
@@ -377,10 +377,10 @@ const f=n=>String(Math.round(n*10)/10).replace('.',',');let cur=0;const sel=RUB.
 function draw(){const r=RUB[cur];let tot=0;r.it.forEach((x,i)=>{if(sel[cur][i]>=0)tot+=x[2]*LV[sel[cur][i]][1]});
 el.innerHTML=`<style>.lv{display:flex;flex-wrap:wrap;gap:4px}.lv button{font:500 12px Inter;padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.lv button.on{background:var(--pur);color:#fff;border-color:var(--pur)}</style>
 <div class="tabs">${RUB.map((x,i)=>`<button class="${i==cur?'on':''}" data-t="${i}">${x.t}</button>`).join('')}</div>
-<div class="kpi"><div><b>${f(tot)} / ${r.max}</b><span>Puntaje del grupo</span></div><div><b>${sel[cur].filter(v=>v>=0).length} de ${r.it.length}</b><span>Productos calificados</span></div></div>
+<div class="kpi"><div><b>${f(tot)} / ${r.max}</b><span>Puntaje estimado del grupo</span></div><div><b>${sel[cur].filter(v=>v>=0).length} de ${r.it.length}</b><span>Productos calificados</span></div></div>
 <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Producto</th><th>Qué debe tener para Excelente</th><th>Puntos</th><th>Nivel</th></tr></thead><tbody>
 ${r.it.map((x,i)=>`<tr><td>${i+1}</td><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${x[2]}</td><td><div class="lv">${LV.map((l,j)=>`<button data-i="${i}" data-j="${j}" class="${sel[cur][i]==j?'on':''}">${l[0]} · ${f(x[2]*l[1])}</button>`).join('')}</div></td></tr>`).join('')}
-</tbody></table></div><p class="note">${r.req}</p><p><button class="btn" id="rclr">Limpiar calificación</button></p>`}
+</tbody></table></div><p class="note">${r.req}</p><p><button class="btn" id="rclr">Empezar de nuevo</button></p>`}
 el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t!=null)cur=+b.dataset.t;else if(b.id=='rclr')sel[cur]=sel[cur].map(()=>-1);else if(b.dataset.i!=null){const i=+b.dataset.i,j=+b.dataset.j;sel[cur][i]=sel[cur][i]==j?-1:j}draw()};draw()}
 
 /* ---------- INICIO ---------- */
@@ -388,10 +388,10 @@ function renderHome(){
 const map={};C.forEach((c,i)=>c.fm.forEach(k=>(map[k]=map[k]||[]).push(i+1)));
 $('#main').innerHTML=`<section class="band hero"><div class="wrap">
 <div><h1>Gerencia de Proyectos Informáticos</h1>
-<p>Ocho clases dinámicas, una por cada escenario del módulo. Cada clase trae su guion de 2 horas, un video animado, la explicación, un laboratorio con gráficas para practicar en vivo, el formato de trabajo que corresponde y un quiz de cierre.</p>
+<p>Ocho clases, una por cada escenario del módulo. En cada una encuentras la agenda de la sesión, un video animado, la explicación, un laboratorio con gráficas para practicar, el formato de trabajo que corresponde y un quiz para repasar.</p>
 <p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn l" href="#clase-1" style="text-decoration:none">Empezar por la clase 1</a><a class="btn g" href="#entregas" style="text-decoration:none;color:#fff;border-color:#fff">Ver entregas</a><a class="btn g" href="#rubricas" style="text-decoration:none;color:#fff;border-color:#fff">Ver rúbricas</a><a class="btn g" href="#formatos" style="text-decoration:none;color:#fff;border-color:#fff">Ver formatos</a></p></div>
 <div class="fig" id="hfig"><svg role="img" aria-label="Ciclo de los cinco grupos de procesos"></svg></div></div></section>
-<section class="band"><div class="wrap"><h2>Las ocho clases</h2><p>Avance guardado en este navegador: ${Object.keys(done).length} de 8 clases marcadas como dictadas.</p>
+<section class="band"><div class="wrap"><h2>Las ocho clases</h2><p>Avance guardado en este navegador: ${Object.keys(done).length} de 8 clases marcadas como vistas.</p>
 <div class="grid8">${C.map((c,i)=>`<a class="cls" href="#clase-${i+1}"><span class="n">${i+1}</span><span class="tag"> ${c.e}</span><h3>${c.t}</h3><p>${c.sub}</p></a>`).join('')}</div></div></section>
 <section class="band" id="entregas" style="background:var(--pan)"><div class="wrap"><h2>Entregas del proyecto por escenario</h2>
 <p>El proyecto de software se desarrolla en grupo con la metodología PMI y se entrega en tres partes. Todo va en un documento con norma APA, con formatos de creación propia, y cada entrega lleva un <b>instructivo</b> que explique cómo leer y usar la documentación.</p>
@@ -404,7 +404,7 @@ ${[['Entrega previa 1','Escenario 3 · semana 3 · 50 puntos','Hasta el 15 de di
 ['Entrega final','Escenario 7 · semana 7 · 125 puntos','Hasta el 2 de febrero','Incluye todo lo de las entregas 1 y 2, más:',['Plan de la gestión de riesgos','Top N de riesgos','Tabla de cifras y medición de riesgos','Listado total de riesgos','Software instalado en un servidor público y funcionando','Manual de usuario del software'],'Cada producto vale 15 puntos (90) y la completitud del documento del proyecto, 35 puntos.']].map(e=>`<div class="pan" style="background:var(--card)"><h3>${e[0]}</h3><p style="margin:2px 0;font-weight:600;color:var(--pur)">${e[1]}</p><p class="note" style="margin:0 0 8px">${e[2]}</p>${e[3]?`<p>${e[3]}</p>`:''}<ol style="padding-left:22px;margin:6px 0">${e[4].map(x=>`<li>${x}</li>`).join('')}</ol><p class="note">${e[5]} Siempre con instructivo.</p></div>`).join('')}
 </div></div></section>
 <section class="band" id="rubricas"><div class="wrap"><h2>Rúbricas de evaluación</h2>
-<p>Cada producto se califica con los tres criterios del Poli: <b>cumple la metodología PMI</b>, <b>usa formatos de creación propia y herramientas de apoyo</b> y <b>es pertinente y coherente con el proyecto de software</b>. Elige el nivel de cada producto y el total se calcula solo. Nada se guarda.</p>
+<p>Así se califican sus entregas. Cada producto se evalúa con tres criterios: <b>cumple la metodología PMI</b>, <b>usa formatos de creación propia y herramientas de apoyo</b> y <b>es pertinente y coherente con su proyecto de software</b>. Antes de entregar, autoevalúense: elijan el nivel que creen tener en cada producto y verán el puntaje estimado. Nada se guarda. <a href="Rubricas/Rubrica%20entregas%20Gerencia.xlsx" download>Descargar la rúbrica en Excel</a>.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0">
 ${[['Excelente · 100 %','Cumple los tres criterios: completo según PMI, con formato propio o herramienta y coherente con el proyecto.'],['Bueno · 70 %','Cumple casi todo; faltan detalles menores o la relación con el proyecto es parcial.'],['Básico · 40 %','Incompleto o genérico, copiado de una plantilla o con poca relación con el proyecto.'],['No cumple · 0','No se entrega o no corresponde a lo pedido.']].map(l=>`<div class="pan"><b>${l[0]}</b><p class="note" style="margin:4px 0 0">${l[1]}</p></div>`).join('')}</div>
 <div id="rub"></div></div></section>
@@ -452,23 +452,23 @@ show()}
 
 /* ---------- VISTA DE CLASE ---------- */
 function renderClass(n){const c=C[n-1];
-const ag=[['0–10′','Apertura: saludo, pregunta detonante y objetivos de la sesión.'],['10–20′','Video-clase animado (con narración o explicado por la docente).'],['20–55′','Explicación guiada de los conceptos de la lectura.'],['55–95′','Laboratorio en vivo y práctica por grupos con el formato.'],['95–110′','Quiz de cierre y retroalimentación.'],['110–120′','Compromisos: avance del formato para la próxima clase.']];
+const ag=[['0–10′','Apertura: saludo, pregunta detonante y objetivos de la sesión.'],['10–20′','Video-clase animado.'],['20–55′','Explicación guiada de los conceptos de la lectura.'],['55–95′','Laboratorio en vivo y práctica por grupos con el formato.'],['95–110′','Quiz de cierre y retroalimentación.'],['110–120′','Compromisos: avance del formato para la próxima clase.']];
 $('#main').innerHTML=`<section class="band chead"><div class="wrap"><span class="n">Clase ${n} · ${c.e} · Lectura fundamental</span><h1>${c.t}</h1><p>${c.sub}</p></div></section>
 <section class="band"><div class="wrap sec">
 <div><h2>Video-clase</h2><div id="vid"></div><p class="note" style="margin-top:8px">Video animado propio de la clase. Para ampliar con videos externos: <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(c.yt)}">buscar “${esc(c.yt)}” en YouTube</a>.</p></div>
-<div><h2>Guion de la clase (2 horas)</h2><div class="pan"><h3>Objetivos</h3><ul>${c.obj.map(o=>`<li>${o}</li>`).join('')}</ul>
+<div><h2>Agenda de la clase (2 horas)</h2><div class="pan"><h3>Objetivos</h3><ul>${c.obj.map(o=>`<li>${o}</li>`).join('')}</ul>
 <div class="agenda">${ag.map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('')}</div></div></div></div></section>
 <section class="band" style="background:var(--pan)"><div class="wrap"><h2>Explicación</h2><div class="sec theory">${c.th.map(t=>`<div><h3>${t[0]}</h3><p>${t[1]}</p></div>`).join('')}</div></div></section>
-<section class="band"><div class="wrap"><h2>Laboratorio en vivo</h2><div id="lab"></div></div></section>
+<section class="band"><div class="wrap"><h2>Laboratorio interactivo</h2><div id="lab"></div></div></section>
 <section class="band" style="background:var(--pan)"><div class="wrap sec">
 <div><h2>Práctica con formatos</h2><p>${c.act}</p>${c.fm.map(k=>`<div class="fmt"><span class="ic" style="background:${F[k][2]}">${F[k][1].split(' ')[0].replace('.','').toUpperCase()}</span><span><b>${F[k][0]}</b><small>${F[k][1]} · carpeta Formatos ${flink(k)}</small></span></div>`).join('')}</div>
 <div><h2>Quiz de cierre</h2><form id="quiz">${c.quiz.map((q,i)=>`<div class="q"><b>${i+1}. ${q[0]}</b>${q[1].map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join('')}<div class="fb" id="fb${i}"></div></div>`).join('')}
 <p style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" type="submit">Calificar</button><span id="score" style="font-weight:600"></span></p></form>
-<p style="margin-top:20px"><button class="btn g" id="mark">${done[n]?'✓ Clase dictada':'Marcar clase como dictada'}</button></p>
+<p style="margin-top:20px"><button class="btn g" id="mark">${done[n]?'✓ Clase vista':'Marcar clase como vista'}</button></p>
 <p style="display:flex;gap:10px;flex-wrap:wrap">${n>1?`<a class="btn g" style="text-decoration:none" href="#clase-${n-1}">← Clase ${n-1}</a>`:''}${n<8?`<a class="btn" style="text-decoration:none" href="#clase-${n+1}">Clase ${n+1} →</a>`:''}</p></div></div></section>`;
 player($('#vid'),c.sc);
 $('#quiz').addEventListener('submit',e=>{e.preventDefault();let ok=0;c.quiz.forEach((q,i)=>{const v=$(`input[name=q${i}]:checked`);const f=$('#fb'+i);if(!v){f.className='fb n';f.textContent='Elige una respuesta.';return}const y=+v.value==q[2];ok+=y;f.className='fb '+(y?'y':'n');f.textContent=(y?'Correcto. ':'No es esa. ')+q[3]});$('#score').textContent=`Puntaje: ${ok} de ${c.quiz.length} · Nota ${(ok/c.quiz.length*5).toFixed(1)}`});
-$('#mark').addEventListener('click',()=>{done[n]=!done[n];if(!done[n])delete done[n];store.set('gp-done',done);$('#mark').textContent=done[n]?'✓ Clase dictada':'Marcar clase como dictada';renderNav(n)});
+$('#mark').addEventListener('click',()=>{done[n]=!done[n];if(!done[n])delete done[n];store.set('gp-done',done);$('#mark').textContent=done[n]?'✓ Clase vista':'Marcar clase como vista';renderNav(n)});
 LABS[c.lab]($('#lab'))}
 
 /* ---------- LABORATORIOS ---------- */
