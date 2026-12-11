@@ -338,7 +338,7 @@ quiz:[['¿Qué documento autoriza formalmente el proyecto?',['El Acta de Cierre'
 const done=store.get('gp-done',{});
 function renderNav(cur){$('#nav').innerHTML=`<a href="#inicio" class="${cur==0?'on':''}">Inicio</a>`+C.map((c,i)=>`<a href="#clase-${i+1}" class="${cur==i+1?'on':''}">${done[i+1]?'<span class="ok"></span>':''}Clase ${i+1}</a>`).join('');const on=$('#nav .on');on&&on.scrollIntoView({block:'nearest',inline:'nearest'})}
 function cleanup(){observers.forEach(o=>o.disconnect());observers=[];timers.forEach(clearInterval);timers=[];try{speechSynthesis.cancel()}catch(e){}}
-function route(){cleanup();const m=location.hash.match(/^#clase-([1-8])$/);const n=m?+m[1]:0;renderNav(n);n?renderClass(n):renderHome();window.scrollTo(0,0)}
+function route(){cleanup();const m=location.hash.match(/^#clase-([1-8])$/);const n=m?+m[1]:0;renderNav(n);n?renderClass(n):renderHome();const t=!n&&location.hash.length>1&&document.getElementById(location.hash.slice(1));t?t.scrollIntoView():window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 
 /* ---------- INICIO ---------- */
@@ -347,10 +347,20 @@ const map={};C.forEach((c,i)=>c.fm.forEach(k=>(map[k]=map[k]||[]).push(i+1)));
 $('#main').innerHTML=`<section class="band hero"><div class="wrap">
 <div><h1>Gerencia de Proyectos Informáticos</h1>
 <p>Ocho clases dinámicas, una por cada escenario del módulo. Cada clase trae su guion de 2 horas, un video animado, la explicación, un laboratorio con gráficas para practicar en vivo, el formato de trabajo que corresponde y un quiz de cierre.</p>
-<p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn l" href="#clase-1" style="text-decoration:none">Empezar por la clase 1</a><a class="btn g" href="#formatos" style="text-decoration:none;color:#fff;border-color:#fff">Ver formatos</a></p></div>
+<p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn l" href="#clase-1" style="text-decoration:none">Empezar por la clase 1</a><a class="btn g" href="#entregas" style="text-decoration:none;color:#fff;border-color:#fff">Ver entregas</a><a class="btn g" href="#formatos" style="text-decoration:none;color:#fff;border-color:#fff">Ver formatos</a></p></div>
 <div class="fig" id="hfig"><svg role="img" aria-label="Ciclo de los cinco grupos de procesos"></svg></div></div></section>
 <section class="band"><div class="wrap"><h2>Las ocho clases</h2><p>Avance guardado en este navegador: ${Object.keys(done).length} de 8 clases marcadas como dictadas.</p>
 <div class="grid8">${C.map((c,i)=>`<a class="cls" href="#clase-${i+1}"><span class="n">${i+1}</span><span class="tag"> ${c.e}</span><h3>${c.t}</h3><p>${c.sub}</p></a>`).join('')}</div></div></section>
+<section class="band" id="entregas" style="background:var(--pan)"><div class="wrap"><h2>Entregas del proyecto por escenario</h2>
+<p>El proyecto de software se desarrolla en grupo con la metodología PMI y se entrega en tres partes. Todo va en un documento con norma APA, con formatos de creación propia, y cada entrega lleva un <b>instructivo</b> que explique cómo leer y usar la documentación.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Actividad</th><th>Escenario</th><th>Fecha límite</th><th>Puntos</th></tr></thead><tbody>
+${[['Actividad de puntos evaluables','Escenario 2','8 dic, 23:55',50],['Entrega previa 1 (grupal)','Escenario 3','15 dic, 23:55',50],['Parcial','Escenario 4','12 ene',75],['Entrega previa 2 (grupal)','Escenario 5','19 ene',100],['Entrega final (grupal)','Escenario 7','2 feb',125],['Evaluación final','Escenario 8','9 feb',100]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}
+<tr><td><b>Total</b></td><td></td><td></td><td><b>500</b></td></tr></tbody></table></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-top:20px">
+${[['Entrega previa 1','Escenario 3 · semana 3 · 50 puntos','Hasta el 15 de diciembre, 23:55','Hojas preliminares: portada, contraportada, tabla de contenido, introducción y objetivos.',['Plan de la gestión del alcance','EDT','Diccionario de la EDT','Documento de requerimientos del producto','Plan de la gestión del tiempo','Listado detallado de actividades','Diagrama de Gantt (en herramienta de seguimiento de proyectos)','Cronograma del proyecto','Plan de la gestión de costos','Flujo neto de efectivo (en hoja de cálculo)'],'10 productos, 50 puntos en total.'],
+['Entrega previa 2','Escenario 5 · semana 5 · 100 puntos','Hasta el 19 de enero','',['Plan de la gestión de calidad','Diagramas de casos de uso','Diagrama de clases','Diagramas de secuencia','Modelo entidad-relación','Diccionario de datos','Plan de la gestión de recursos humanos','Perfiles de los roles del proyecto','Estrategia de conciliación dentro del proyecto'],'Cada producto vale 10 puntos y el instructivo, de creación propia, 10 puntos.'],
+['Entrega final','Escenario 7 · semana 7 · 125 puntos','Hasta el 2 de febrero','Incluye todo lo de las entregas 1 y 2, más:',['Plan de la gestión de riesgos','Top N de riesgos','Tabla de cifras y medición de riesgos','Listado total de riesgos','Software instalado en un servidor público y funcionando','Manual de usuario del software'],'Cada producto vale 15 puntos (90) y la completitud del documento del proyecto, 35 puntos.']].map(e=>`<div class="pan" style="background:var(--card)"><h3>${e[0]}</h3><p style="margin:2px 0;font-weight:600;color:var(--pur)">${e[1]}</p><p class="note" style="margin:0 0 8px">${e[2]}</p>${e[3]?`<p>${e[3]}</p>`:''}<ol style="padding-left:22px;margin:6px 0">${e[4].map(x=>`<li>${x}</li>`).join('')}</ol><p class="note">${e[5]} Siempre con instructivo.</p></div>`).join('')}
+</div></div></section>
 <section class="band" id="formatos" style="background:var(--pan)"><div class="wrap"><h2>Formatos y en qué clase se usan</h2>
 <p>Estos son los formatos del paquete PMOInformática. Cada clase indica cuáles se trabajan en la práctica y cómo diligenciarlos.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Formato</th><th>Tipo de archivo</th><th>Clases</th></tr></thead><tbody>
