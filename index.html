@@ -341,13 +341,55 @@ function cleanup(){observers.forEach(o=>o.disconnect());observers=[];timers.forE
 function route(){cleanup();const m=location.hash.match(/^#clase-([1-8])$/);const n=m?+m[1]:0;renderNav(n);n?renderClass(n):renderHome();const t=!n&&location.hash.length>1&&document.getElementById(location.hash.slice(1));t?t.scrollIntoView():window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 
+/* ---------- RÚBRICAS ---------- */
+const RUB=[{t:'Entrega previa 1 · Escenario 3',max:50,req:'Requisitos de forma, sin puntaje pero obligatorios: hojas preliminares (portada, contraportada, tabla de contenido, introducción y objetivos), norma APA e instructivo de lectura. Si faltan, se anota como observación.',it:[
+['Plan de la gestión del alcance','Explica cómo se define, valida y controla el alcance; enunciado con entregables, exclusiones, supuestos y restricciones.',5],
+['EDT','Descomposición jerárquica orientada a entregables hasta paquetes de trabajo, codificada y que cubre el 100 % del alcance.',5],
+['Diccionario de la EDT','Cada paquete con código, descripción, responsable, criterios de aceptación, duración y costo.',5],
+['Documento de requerimientos','Requerimientos funcionales y no funcionales identificados, priorizados y trazables al alcance.',5],
+['Plan de la gestión del tiempo','Cómo se definen, secuencian, estiman y controlan las actividades; unidad de medida y umbrales de control.',5],
+['Listado detallado de actividades','Actividades derivadas de los paquetes de trabajo, con ID, predecesoras, duración y recursos.',5],
+['Diagrama de Gantt','Hecho en herramienta de seguimiento (Project, GanttProject u otra), con dependencias, hitos y ruta crítica.',5],
+['Cronograma del proyecto','Fechas de inicio y fin, hitos y coherencia con el listado de actividades y el Gantt.',5],
+['Plan de la gestión de costos','Unidades, precisión, método de estimación, presupuesto con reservas y forma de control.',5],
+['Flujo neto de efectivo','Hoja de cálculo con periodo 0, ingresos y egresos por periodo, flujo neto y acumulado con fórmulas.',5]]},
+{t:'Entrega previa 2 · Escenario 5',max:100,req:'Lleva norma APA. Se revisa también que lo de la entrega 1 tenga las correcciones indicadas.',it:[
+['Plan de la gestión de calidad','Estándares y métricas de calidad, actividades de aseguramiento y control, listas de verificación.',10],
+['Diagramas de casos de uso','UML con actores, casos y relaciones (include/extend), coherentes con los requerimientos.',10],
+['Diagrama de clases','Clases con atributos, métodos, relaciones y multiplicidad.',10],
+['Diagramas de secuencia','Uno por cada caso de uso principal, con objetos y mensajes coherentes con el diagrama de clases.',10],
+['Modelo entidad-relación','Entidades, atributos, llaves y cardinalidades; modelo normalizado.',10],
+['Diccionario de datos','Cada tabla y campo con tipo, longitud, nulos, llaves y descripción.',10],
+['Plan de la gestión de recursos humanos','Organigrama, matriz RACI y cómo se adquiere, desarrolla y libera el equipo.',10],
+['Perfiles de los roles','Por rol: responsabilidades, competencias, formación y experiencia.',10],
+['Estrategia de conciliación','Cómo se manejan los conflictos: técnicas, escalamiento y responsables.',10],
+['Instructivo','De creación propia: explica la estructura, el orden de lectura y el uso de cada documento.',10]]},
+{t:'Entrega final · Escenario 7',max:125,req:'Lleva norma APA e instructivo. El documento final reúne las entregas 1, 2 y 3.',it:[
+['Plan de la gestión de riesgos','Metodología, roles, categorías de riesgo, escalas de probabilidad e impacto y tipos de respuesta.',15],
+['Top N de riesgos','Riesgos priorizados por exposición, cada uno con respuesta y responsable.',15],
+['Tabla de cifras y medición','Probabilidad, impacto y exposición calculados; matriz probabilidad × impacto.',15],
+['Listado total de riesgos','Registro de todos los riesgos identificados con causa, efecto y categoría.',15],
+['Software instalado y funcional','En servidor público, con URL accesible y las funcionalidades del alcance operando.',15],
+['Manual de usuario','Pasos por funcionalidad con capturas de pantalla y requisitos de acceso.',15],
+['Completitud del documento','Incluye las entregas 1 y 2 corregidas, con APA, instructivo y coherencia de principio a fin.',35]]}];
+function rubric(){const el=$('#rub');if(!el)return;const LV=[['Excelente',1],['Bueno',.7],['Básico',.4],['No cumple',0]];
+const f=n=>String(Math.round(n*10)/10).replace('.',',');let cur=0;const sel=RUB.map(r=>r.it.map(()=>-1));
+function draw(){const r=RUB[cur];let tot=0;r.it.forEach((x,i)=>{if(sel[cur][i]>=0)tot+=x[2]*LV[sel[cur][i]][1]});
+el.innerHTML=`<style>.lv{display:flex;flex-wrap:wrap;gap:4px}.lv button{font:500 12px Inter;padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.lv button.on{background:var(--pur);color:#fff;border-color:var(--pur)}</style>
+<div class="tabs">${RUB.map((x,i)=>`<button class="${i==cur?'on':''}" data-t="${i}">${x.t}</button>`).join('')}</div>
+<div class="kpi"><div><b>${f(tot)} / ${r.max}</b><span>Puntaje del grupo</span></div><div><b>${sel[cur].filter(v=>v>=0).length} de ${r.it.length}</b><span>Productos calificados</span></div></div>
+<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Producto</th><th>Qué debe tener para Excelente</th><th>Puntos</th><th>Nivel</th></tr></thead><tbody>
+${r.it.map((x,i)=>`<tr><td>${i+1}</td><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${x[2]}</td><td><div class="lv">${LV.map((l,j)=>`<button data-i="${i}" data-j="${j}" class="${sel[cur][i]==j?'on':''}">${l[0]} · ${f(x[2]*l[1])}</button>`).join('')}</div></td></tr>`).join('')}
+</tbody></table></div><p class="note">${r.req}</p><p><button class="btn" id="rclr">Limpiar calificación</button></p>`}
+el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t!=null)cur=+b.dataset.t;else if(b.id=='rclr')sel[cur]=sel[cur].map(()=>-1);else if(b.dataset.i!=null){const i=+b.dataset.i,j=+b.dataset.j;sel[cur][i]=sel[cur][i]==j?-1:j}draw()};draw()}
+
 /* ---------- INICIO ---------- */
 function renderHome(){
 const map={};C.forEach((c,i)=>c.fm.forEach(k=>(map[k]=map[k]||[]).push(i+1)));
 $('#main').innerHTML=`<section class="band hero"><div class="wrap">
 <div><h1>Gerencia de Proyectos Informáticos</h1>
 <p>Ocho clases dinámicas, una por cada escenario del módulo. Cada clase trae su guion de 2 horas, un video animado, la explicación, un laboratorio con gráficas para practicar en vivo, el formato de trabajo que corresponde y un quiz de cierre.</p>
-<p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn l" href="#clase-1" style="text-decoration:none">Empezar por la clase 1</a><a class="btn g" href="#entregas" style="text-decoration:none;color:#fff;border-color:#fff">Ver entregas</a><a class="btn g" href="#formatos" style="text-decoration:none;color:#fff;border-color:#fff">Ver formatos</a></p></div>
+<p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn l" href="#clase-1" style="text-decoration:none">Empezar por la clase 1</a><a class="btn g" href="#entregas" style="text-decoration:none;color:#fff;border-color:#fff">Ver entregas</a><a class="btn g" href="#rubricas" style="text-decoration:none;color:#fff;border-color:#fff">Ver rúbricas</a><a class="btn g" href="#formatos" style="text-decoration:none;color:#fff;border-color:#fff">Ver formatos</a></p></div>
 <div class="fig" id="hfig"><svg role="img" aria-label="Ciclo de los cinco grupos de procesos"></svg></div></div></section>
 <section class="band"><div class="wrap"><h2>Las ocho clases</h2><p>Avance guardado en este navegador: ${Object.keys(done).length} de 8 clases marcadas como dictadas.</p>
 <div class="grid8">${C.map((c,i)=>`<a class="cls" href="#clase-${i+1}"><span class="n">${i+1}</span><span class="tag"> ${c.e}</span><h3>${c.t}</h3><p>${c.sub}</p></a>`).join('')}</div></div></section>
@@ -361,10 +403,16 @@ ${[['Entrega previa 1','Escenario 3 · semana 3 · 50 puntos','Hasta el 15 de di
 ['Entrega previa 2','Escenario 5 · semana 5 · 100 puntos','Hasta el 19 de enero','',['Plan de la gestión de calidad','Diagramas de casos de uso','Diagrama de clases','Diagramas de secuencia','Modelo entidad-relación','Diccionario de datos','Plan de la gestión de recursos humanos','Perfiles de los roles del proyecto','Estrategia de conciliación dentro del proyecto'],'Cada producto vale 10 puntos y el instructivo, de creación propia, 10 puntos.'],
 ['Entrega final','Escenario 7 · semana 7 · 125 puntos','Hasta el 2 de febrero','Incluye todo lo de las entregas 1 y 2, más:',['Plan de la gestión de riesgos','Top N de riesgos','Tabla de cifras y medición de riesgos','Listado total de riesgos','Software instalado en un servidor público y funcionando','Manual de usuario del software'],'Cada producto vale 15 puntos (90) y la completitud del documento del proyecto, 35 puntos.']].map(e=>`<div class="pan" style="background:var(--card)"><h3>${e[0]}</h3><p style="margin:2px 0;font-weight:600;color:var(--pur)">${e[1]}</p><p class="note" style="margin:0 0 8px">${e[2]}</p>${e[3]?`<p>${e[3]}</p>`:''}<ol style="padding-left:22px;margin:6px 0">${e[4].map(x=>`<li>${x}</li>`).join('')}</ol><p class="note">${e[5]} Siempre con instructivo.</p></div>`).join('')}
 </div></div></section>
+<section class="band" id="rubricas"><div class="wrap"><h2>Rúbricas de evaluación</h2>
+<p>Cada producto se califica con los tres criterios del Poli: <b>cumple la metodología PMI</b>, <b>usa formatos de creación propia y herramientas de apoyo</b> y <b>es pertinente y coherente con el proyecto de software</b>. Elige el nivel de cada producto y el total se calcula solo. Nada se guarda.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0">
+${[['Excelente · 100 %','Cumple los tres criterios: completo según PMI, con formato propio o herramienta y coherente con el proyecto.'],['Bueno · 70 %','Cumple casi todo; faltan detalles menores o la relación con el proyecto es parcial.'],['Básico · 40 %','Incompleto o genérico, copiado de una plantilla o con poca relación con el proyecto.'],['No cumple · 0','No se entrega o no corresponde a lo pedido.']].map(l=>`<div class="pan"><b>${l[0]}</b><p class="note" style="margin:4px 0 0">${l[1]}</p></div>`).join('')}</div>
+<div id="rub"></div></div></section>
 <section class="band" id="formatos" style="background:var(--pan)"><div class="wrap"><h2>Formatos y en qué clase se usan</h2>
 <p>Estos son los formatos del paquete PMOInformática. Cada clase indica cuáles se trabajan en la práctica y cómo diligenciarlos.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Formato</th><th>Tipo de archivo</th><th>Clases</th></tr></thead><tbody>
 ${Object.keys(F).map(k=>`<tr><td>${F[k][0]} ${flink(k)}</td><td>${F[k][1]}</td><td>${(map[k]||[]).map(n=>`<a href="#clase-${n}">Clase ${n}</a>`).join(', ')}</td></tr>`).join('')}</tbody></table></div></div></section>`;
+rubric();
 fig($('#hfig'),(s,W,H)=>{const cx=W/2,cy=H/2,R=Math.min(W,H)*.36,g=['Inicio','Planeación','Ejecución','Control','Cierre'],col=['#ffb4a0','#e9dcff','#5fe0c0','#ffd36b','#ffb4a0'];
 let o=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-dasharray="6 8"><animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="40s" repeatCount="indefinite"/></circle>`;
 o+=`<circle cx="${cx}" cy="${cy}" r="${R*.48}" fill="rgba(255,255,255,.08)"/><text x="${cx}" y="${cy-6}" text-anchor="middle" fill="#fff" font-family="Sora" font-weight="700" font-size="${Math.max(16,R*.17)}">Proyecto</text><text x="${cx}" y="${cy+R*.14}" text-anchor="middle" fill="#e9dcff" font-size="${Math.max(12,R*.09)}">10 áreas · 8 clases</text>`;
