@@ -106,6 +106,10 @@ label{font-size:14px;color:var(--mute)}
 .meter{height:12px;background:var(--card);border-radius:8px;border:1px solid var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--tea)}
 .note{font-size:13px;color:var(--mute)}
 section[id]{scroll-margin-top:120px}
+.yv{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:10px 0}
+.yv figure{margin:0}.yf{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.yf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yv figcaption{font-size:13px;margin-top:6px;line-height:1.35}.yv figcaption span{display:block;color:var(--mute)}
 .seal{width:150px;height:150px;flex:none}
 footer{background:var(--purf);color:#eadcfb}
 footer .wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
@@ -342,6 +346,17 @@ function cleanup(){observers.forEach(o=>o.disconnect());observers=[];timers.forE
 function route(){cleanup();const m=location.hash.match(/^#clase-([1-8])$/);const n=m?+m[1]:0;renderNav(n);n?renderClass(n):renderHome();const t=!n&&location.hash.length>1&&document.getElementById(location.hash.slice(1));t?t.scrollIntoView():window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 
+/* ---------- VIDEOS RECOMENDADOS (YouTube) ---------- */
+const VID={
+1:[['Og7iI31kwPQ','Gestión de proyectos: metodología PMI (ejemplo práctico)','Procem Consultores','8:01'],['yqOLdGif4R0','Gestión de proyectos explicado','marco calle','7:13']],
+2:[['aaIAf9bh0UY','¿Cómo realizar una EDT (estructura de desglose del trabajo)?','Alejandro Jiménez Salinas','6:41'],['1TyswE2iRHI','Diagrama de Gantt a mano: ejercicio paso a paso','Felipe Delgado','8:01']],
+3:[['nv4TQShwdSo','Qué es el VAN y cómo se calcula','Kotaro en Español','4:48'],['qHAAxuRwyhY','Calcular el VAN y la TIR: explicación sencilla','Dominando Ofimática','11:22']],
+4:[['vd7QVKpW27Q','Diagrama de Pareto: qué es y cómo se hace','Ingenio Empresa','8:43'],['VM8Tz3xHwsM','Diagrama causa-efecto (espina de pescado o Ishikawa)','José Miguel Mendoza','4:00']],
+5:[['f8104Ss4PnU','Matriz RACI: asignación de responsabilidades','Tesis Ingeniería Industrial','7:41'],['9ZU90s5rIuY','¿Qué es una matriz RACI?','Semrush en español','5:53']],
+6:[['-M3SDufbT5A','Gestión de las comunicaciones del proyecto (PMBOK)','CertCampus','4:49'],['xBkJobud3iQ','Plan de gestión de las comunicaciones del proyecto','Cursos Prospectiva','12:34']],
+7:[['BsNHSIcLhYE','Cómo realizar una matriz de riesgos (probabilidad e impacto)','Alejandro Jiménez Salinas','10:02'],['6jU087d1SJc','Matriz de análisis de riesgo en gestión de proyectos','Biyuyo Academy','5:09']],
+8:[['P57eEdpw85Y','El acta de constitución del proyecto (Project Charter)','Proyectos con Miguel Salgado','3:59'],['YZ3HTgXsWxM','Cómo elaborar un acta de constitución del proyecto','marco calle','9:06']]};
+
 /* ---------- RÚBRICAS ---------- */
 const RUB=[{t:'Entrega previa 1 · Escenario 3',max:50,req:'Requisitos de forma, sin puntaje pero obligatorios: hojas preliminares (portada, contraportada, tabla de contenido, introducción y objetivos), norma APA e instructivo de lectura. Revísenlos antes de entregar.',it:[
 ['Plan de la gestión del alcance','Explica cómo se define, valida y controla el alcance; enunciado con entregables, exclusiones, supuestos y restricciones.',5],
@@ -456,7 +471,9 @@ function renderClass(n){const c=C[n-1];
 const ag=[['0–10′','Apertura: saludo, pregunta detonante y objetivos de la sesión.'],['10–20′','Video-clase animado.'],['20–55′','Explicación guiada de los conceptos de la lectura.'],['55–95′','Laboratorio en vivo y práctica por grupos con el formato.'],['95–110′','Quiz de cierre y retroalimentación.'],['110–120′','Compromisos: avance del formato para la próxima clase.']];
 $('#main').innerHTML=`<section class="band chead"><div class="wrap"><span class="n">Clase ${n} · ${c.e} · Lectura fundamental</span><h1>${c.t}</h1><p>${c.sub}</p></div></section>
 <section class="band"><div class="wrap sec">
-<div><h2>Video-clase</h2><div id="vid"></div><p class="note" style="margin-top:8px">Video animado propio de la clase. Para ampliar con videos externos: <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(c.yt)}">buscar “${esc(c.yt)}” en YouTube</a>.</p></div>
+<div><h2>Video-clase</h2><div id="vid"></div><p class="note" style="margin-top:8px">Video animado propio de la clase.</p>
+<h3 style="margin-top:22px">Videos recomendados</h3><div class="yv">${(VID[n]||[]).map(v=>`<figure><div class="yf"><iframe src="https://www.youtube-nocookie.com/embed/${v[0]}" title="${esc(v[1])}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div><figcaption><b>${esc(v[1])}</b><span>${esc(v[2])} · ${v[3]}</span></figcaption></figure>`).join('')}</div>
+<p class="note">Videos externos de YouTube. ¿Quieres más? <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(c.yt)}" target="_blank" rel="noopener">Busca “${esc(c.yt)}”</a>.</p></div>
 <div><h2>Agenda de la clase (2 horas)</h2><div class="pan"><h3>Objetivos</h3><ul>${c.obj.map(o=>`<li>${o}</li>`).join('')}</ul>
 <div class="agenda">${ag.map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('')}</div></div></div></div></section>
 <section class="band" style="background:var(--pan)"><div class="wrap"><h2>Explicación</h2><div class="sec theory">${c.th.map(t=>`<div><h3>${t[0]}</h3><p>${t[1]}</p></div>`).join('')}</div></div></section>
