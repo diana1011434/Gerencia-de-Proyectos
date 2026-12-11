@@ -105,6 +105,7 @@ label{font-size:14px;color:var(--mute)}
 .chk input{min-height:auto;width:20px;height:20px;accent-color:var(--pur)}
 .meter{height:12px;background:var(--card);border-radius:8px;border:1px solid var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--tea)}
 .note{font-size:13px;color:var(--mute)}
+section[id]{scroll-margin-top:120px}
 .seal{width:150px;height:150px;flex:none}
 footer{background:var(--purf);color:#eadcfb}
 footer .wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
@@ -336,7 +337,7 @@ quiz:[['¿Qué documento autoriza formalmente el proyecto?',['El Acta de Cierre'
 
 /* ---------- NAV / ROUTER ---------- */
 const done=store.get('gp-done',{});
-function renderNav(cur){$('#nav').innerHTML=`<a href="#inicio" class="${cur==0?'on':''}">Inicio</a>`+C.map((c,i)=>`<a href="#clase-${i+1}" class="${cur==i+1?'on':''}">${done[i+1]?'<span class="ok"></span>':''}Clase ${i+1}</a>`).join('');const on=$('#nav .on');on&&on.scrollIntoView({block:'nearest',inline:'nearest'})}
+function renderNav(cur){$('#nav').innerHTML=`<a href="#inicio" class="${cur==0&&!/^#(entregas|rubricas)$/.test(location.hash)?'on':''}">Inicio</a>`+C.map((c,i)=>`<a href="#clase-${i+1}" class="${cur==i+1?'on':''}">${done[i+1]?'<span class="ok"></span>':''}Clase ${i+1}</a>`).join('')+`<a href="#entregas" class="${location.hash=='#entregas'?'on':''}">Entregas</a><a href="#rubricas" class="${location.hash=='#rubricas'?'on':''}">Rúbricas</a>`;const on=$('#nav .on');on&&on.scrollIntoView({block:'nearest',inline:'nearest'})}
 function cleanup(){observers.forEach(o=>o.disconnect());observers=[];timers.forEach(clearInterval);timers=[];try{speechSynthesis.cancel()}catch(e){}}
 function route(){cleanup();const m=location.hash.match(/^#clase-([1-8])$/);const n=m?+m[1]:0;renderNav(n);n?renderClass(n):renderHome();const t=!n&&location.hash.length>1&&document.getElementById(location.hash.slice(1));t?t.scrollIntoView():window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
